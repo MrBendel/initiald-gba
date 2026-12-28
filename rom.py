@@ -1,4 +1,4 @@
-"""ARM7TDMI build for Tour v0.8.1 (R80 integration). Every private include and binary is checked."""
+"""ARM7TDMI build for Tour v0.8.2 (R80 integration). Every private include and binary is checked."""
 from pathlib import Path
 import csv
 import hashlib
@@ -14,7 +14,7 @@ ENGINE = HERE / 'engine'
 BASE = 0x08000000
 SIZE = 32 << 20
 TARGET = 'TR75RED6.gba'
-REFERENCE = '0617d491944a5687bbd6fe2b29541906a3c30c0977cc9f6b03b4d8e4672155f9'
+REFERENCE = 'ff5a4f53f4fb46299eed08aff912cc3993fb3782c220a640579d6de8cdf44e3b'
 ZIG_VERSION = '0.15.2'
 
 

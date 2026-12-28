@@ -1,3 +1,46 @@
+# Initial D GBA Tour v0.8.2
+
+[한국어](#v082-한국어) · [Build guide](BUILDING.md) · [빌드 안내](BUILDING.ko.md) · [Changes since v0.8.1](https://github.com/bangooh/initiald-gba/compare/v0.8.1...v0.8.2)
+
+## v0.8.2 English
+
+- **Roads climb and fall** with the original slope data on all nine courses, in both camera views. The effect is exaggerated, because the real dips and crests are only about one pixel tall on the GBA screen.
+- Guardrails, trees, signs, rival cars, ghosts and headlights follow the road. Distant scenery lowers with it on descents.
+- Car handling is unchanged.
+- Solo play can redraw distant scenery one frame later when a frame runs long.
+
+**Known limits:** Akina Snow and chase-view battles miss more frames than in v0.8.1. Link play, full-length races, VBA Next and GBA hardware have not been tested with this version.
+
+## v0.8.2 한국어
+
+- 9개 코스 모두 원래 경사 데이터에 따라 **도로가 오르내립니다**. 두 시점 모두 적용됩니다. 실제 굴곡은 GBA 화면에서 1픽셀 정도에 불과해 더 크게 표현했습니다.
+- 가드레일과 나무, 표지판, 상대차, 고스트, 헤드라이트가 도로를 따라 움직입니다. 내리막에서는 원경도 함께 내려갑니다.
+- 차량 주행 성능은 그대로입니다.
+- 1인 플레이에서 화면 준비가 늦어지면 원경을 한 프레임 늦게 갱신할 수 있습니다.
+
+**알려진 제한:** 아키나 스노와 리어뷰 대전에서는 v0.8.1보다 놓치는 프레임이 많습니다. 통신 대전, 전체 코스 완주, VBA Next, GBA 실기는 이 버전에서 시험하지 않았습니다.
+
+## v0.8.2 verification / 검증
+
+Scripted drives in headless mGBA, 50 to 90 seconds each. Position, speed, lateral offset, path and slip matched v0.8.1 on every compared time attack frame. / 헤드리스 mGBA에서 50~90초씩 주행했습니다. 비교한 모든 타임어택 프레임에서 위치와 속도, 좌우 위치, 진행 방향, 미끄러짐 값이 v0.8.1과 같았습니다.
+
+| Missed frames / 놓친 프레임 | v0.8.1 | v0.8.2 |
+| --- | --- | --- |
+| Five other chase-view time attack drives / 그 외 리어뷰 타임어택 5회 | 17 | 14 |
+| Four bumper-view time attack drives / 범퍼뷰 타임어택 4회 | 0 | 0 |
+| Akina Snow uphill / 아키나 스노 오르막 | 41 | 97 |
+| Three battles, first 17 s each / 대전 3회, 각 첫 17초 | 29 | 72 |
+
+### v0.8.2 build checksum / 빌드 검증값
+
+`release/TR75RED6.gba` · 32 MiB · SHA-256
+
+```text
+ff5a4f53f4fb46299eed08aff912cc3993fb3782c220a640579d6de8cdf44e3b
+```
+
+---
+
 # Initial D GBA Tour v0.8.1
 
 [한국어](#v081-한국어) · [Build guide](BUILDING.md) · [빌드 안내](BUILDING.ko.md) · [Changes since v0.8.0](https://github.com/bangooh/initiald-gba/compare/v0.8.0...v0.8.1)

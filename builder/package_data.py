@@ -4,10 +4,10 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 DISC = '9be8db03c0f75415373937545786ac6f6b9d12627f0f0584ff9f2f5cd414cf8e'
-ROM = '0617d491944a5687bbd6fe2b29541906a3c30c0977cc9f6b03b4d8e4672155f9'
+ROM = 'ff5a4f53f4fb46299eed08aff912cc3993fb3782c220a640579d6de8cdf44e3b'
 
 def pack(disc, image, output):
-    header = b'IDGT081\x01' + os.urandom(32) + os.urandom(12)
+    header = b'IDGT082\x01' + os.urandom(32) + os.urandom(12)
     digest = hashlib.sha256()
     extract = hmac.new(header[8:40],digestmod=hashlib.sha256)
     if disc.stat().st_size != 236940011:
@@ -21,7 +21,7 @@ def pack(disc, image, output):
     data = image.read_bytes()
     if len(data) != 33554432 or hashlib.sha256(data).hexdigest() != ROM:
         raise ValueError('Wrong fan build')
-    key = hmac.digest(extract.digest(), b'Initial D GBA Tour / 0.8.1 / ROM package\x01','sha256')
+    key = hmac.digest(extract.digest(), b'Initial D GBA Tour / 0.8.2 / ROM package\x01','sha256')
     protected = AESGCM(key).encrypt(header[40:],data,header)
     with output.open('xb') as f:
         f.write(header)

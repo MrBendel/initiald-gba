@@ -184,9 +184,9 @@ def label(data):
         raise ValueError("Unexpected title digit")
     ink = glyph[0, 0]
     glyph[:] = 0
-    glyph[:, 1] = ink
-    glyph[1, 0] = ink
-    glyph[4, :] = ink
+    glyph[::2, :] = ink
+    glyph[1, 2] = ink
+    glyph[3, 0] = ink
     return image.tobytes()
 
 
@@ -213,7 +213,7 @@ def finish(work, rows):
 
 
 LINKED = {
-    "titleV3Frame": "1f5c51cb429c98e15128908def2d5e6a4f24d49f69ac601744a92f19a55e3112",
+    "titleV3Frame": "149baa0aea470a5689728c7f7cadb0390a4ed5082756ebad88bebc5632fa2b88",
     "tourRoads": "289950f8e92c4ca96709524c187a0b9439ee2a5a412ec2b92ebb771637829c20",
     "world_back": "db35bb7df18dce33544a7d573a4b0afb14085b1093bf011dd4ddc6c027dc8fa7"
 }
