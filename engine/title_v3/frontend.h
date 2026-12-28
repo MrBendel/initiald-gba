@@ -642,7 +642,15 @@ static __attribute__((noinline)) int handleMenu(int hit){
         recordKeys37(hit);return 0;
     }
     if(page==UI_NAME){nameKeys(hit);return 0;}
+    // TA Course owns L/R for run type and rankings. Its route/weather
+    // pages also cover forced-night races that skip the Time page.
+    int songPage=page==UI_RIVAL||page==UI_TIME||
+        (page==UI_COURSE&&(mode19==STREET||mode19==CHALLENGE))||
+        (mode19==ATTACK&&(page==UI_ROUTE||page==UI_WEATHER));
     if(hit&B){
+#ifdef ENABLE_PREFS34
+        if(songPage)music.pick=(int)getPref34(GLOBAL_SONG34);
+#endif
         if(page==UI_SAVE)menuTitle();
         else if(page==UI_RIVAL){page=UI_COURSE;selectCourse19();}
         else if(page==UI_COURSE){
@@ -656,15 +664,12 @@ static __attribute__((noinline)) int handleMenu(int hit){
         return 0;
     }
     if(page>=UI_DATA && (hit&SELECT))draft.front^=1;
-    // Native raceMusicSelectionVisible. TA Course reserves L/R for its
-    // run type and rankings. Neither of the forced-night paths visits Time.
-    if((hit&(L|R))&&(page==UI_RIVAL||page==UI_TIME||
-        (page==UI_COURSE&&(mode19==STREET||mode19==CHALLENGE))||
-        (mode19==ATTACK&&(page==UI_ROUTE||page==UI_WEATHER))))
-    {
-        music.pick=cyclePick(music.pick,(hit&R)?1:-1,14);
+    // Browsing changes only the on-screen choice. The course controller
+    // delivers the accepted A/START once the current page is confirmed.
+    if(songPage){
+        if(hit&(L|R))music.pick=cyclePick(music.pick,(hit&R)?1:-1,14);
 #ifdef ENABLE_PREFS34
-        putPref34(GLOBAL_SONG34,music.pick);
+        if(accept)putPref34(GLOBAL_SONG34,music.pick);
 #endif
     }
     switch(page){

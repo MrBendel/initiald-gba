@@ -2,7 +2,7 @@
 
 [프로젝트 소개](README.ko.md) · [English build guide](BUILDING.md) · [릴리스 노트](RELEASES.md)
 
-아래 명령은 오디오와 상대차 표시 개선, 54° 헤드라이트 노면 밝기 보정, 드라이버 이름 번호판을 적용한 `main`을 빌드합니다. 타이틀에는 기존과 같이 `v 0.8.0`이 표시됩니다. 첫 릴리스는 [당시 빌드 안내](https://github.com/bangooh/initiald-gba/blob/7776b083b01032a64786aaf07581e01f1588559f/README.ko.md)와 [릴리스 해시](RELEASES.md#local-build-output)를 참고하세요.
+아래 명령은 타이틀에 `v 0.8.1`을 표시하는 버전을 빌드합니다. ARM 링크 시 검증된 변환 캐시의 복사본에 도로와 산악 배경, 버전 표기를 적용합니다. 이번 검증에는 기존 변환 캐시를 사용했습니다. [첫 릴리스의 빌드 안내](https://github.com/bangooh/initiald-gba/blob/7776b083b01032a64786aaf07581e01f1588559f/README.ko.md)와 [첫 릴리스 해시](RELEASES.md#local-build-output)는 이전 버전용입니다.
 
 두 저장소에서 **TR75RED6.gba**를 재현합니다. 이 저장소는 GBA 엔진과 변환 코드를 제공하고, [Reimagined의 지정 커밋](https://github.com/distilledorion-sketch/Initial-D-Arcade-Stage-3-Reimagined/tree/3a5788319d0fbbef699b0913a80d0639711026fd)에서 PC판 코드와 자료를 읽습니다. 변환과 빌드는 사용자의 컴퓨터에서 실행됩니다. CHD, 별도 게임 프로그램, 기존 GBA ROM, 이전 변환 폴더는 필요하지 않습니다.
 
@@ -67,7 +67,7 @@ python3 -B build_pc.py ../reimagined-pc ../tour-r75
 | `verification.json` | PC 입력 묶음별 해시, 변환 단계, 링크 검사 결과 |
 | `Tour/` | 이 빌드에서 생성한 중간 파일 |
 
-**`main`에서 빌드한 ROM의 SHA-256**은 `53f43d806fa159fa55f0cadeb88e91a11b9629b90f37d99a5cffae4e1f35580a`입니다.
+**`main`에서 빌드한 ROM의 SHA-256**은 `fef06f412439f9209c2cd8f69350f7809ae462a73229b2850a837ff0ca2db9f3`입니다.
 
 ## 검증 방식
 
@@ -79,7 +79,11 @@ python3 -B build_pc.py ../reimagined-pc ../tour-r75
 
 빌더는 두 소스 폴더 외부의 이전 게임 파일을 검색하지 않습니다. 출력과 원본 데이터는 개인 환경에 보관하세요. 이 저장소에는 원본 게임 파일, 변환한 그래픽·음원, 실행 ROM과 저장 파일을 넣지 않습니다.
 
-## 검증 범위
+## v0.8.1 검증
+
+검증된 변환 파일 338개에서 ARM 코드를 두 차례 빌드해 동일한 ROM을 얻었습니다. 링크한 268개 섹션의 해시가 모두 일치했습니다. 이번에는 PC 자료의 전체 변환 단계를 다시 실행하지 않았습니다. Linux에서 단위 테스트 88개와 빌더 공통 코드 검사 26개를 통과했습니다. Windows와 macOS 패키지는 정적 검사로 확인했습니다. 주행·오디오·저장 시험 결과는 [릴리스 노트](RELEASES.md#v081-한국어)에 있습니다.
+
+## 이전 버전 검증 범위
 
 ### 오디오와 상대차 표시
 

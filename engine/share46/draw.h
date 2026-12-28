@@ -119,6 +119,7 @@ static __attribute__((noinline)) void prepare46(int model,int pose,int hold){
 // R51 projection for every road segment. Both modes keep the R54 vehicle state.
 #include "../plane47/anchor.h"
 #include "../common51/view.h"
+#include "../common51/turn80.h"
 #include "../level56/straight.h"
 static __attribute__((noinline)) void drawShared46(int k,int heading,int width,int height,
                                                      int ray,int front,int id,int pivot){
@@ -153,6 +154,17 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
     int hold=(!front||link) && changed && rival.shown>=0 && mag(pose-prev)<=((link && courseId<16)?6:4) &&
              line<160 && (tight || (line>=54 && held46<3) ||
              (dirty && line>=42 && copyCycles>=460 && !held46));
+    // A continuous rear pass needs a bounded catch-up step. If a new
+    // decode is unsafe, hold only a near neighbor, not a stale flank.
+    if(!front && !link && !gap && rival.shown>=0 && prev<=52){
+        if(!dt)pose=prev;
+        else{
+            int diff=mag(pose-prev);
+            hold=hold && (diff==0 || (diff==1 && !held46) ||
+                         (late>=88 && late<160 && diff<=2 && !held46));
+            pose=track80(prev,pose);
+        }
+    }
     held46=hold?held46+1:0;
     if(hold)pose=prev;
     int model=rivalModel54();
@@ -215,7 +227,7 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
     // Keep the whole rival at one scale, including both ends of the car.
     matrix(31,pd);
     obj[126].d=pc;
-    Pos47 on=anchor47(model,q,k,heading,front,z,0,0,0,center,level);
+    Pos47 on=anchor47(model,q,k,heading,front,z,slant,tail,edge,center,level);
     int yPos=on.y+pivot;
     if(!front && depth> -4096 && depth<15*4096){
         int d=depth+4096;
@@ -225,6 +237,9 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
         int weight=depth<0?d>>4:clamp((15*4096-depth)>>7,0,256);
         yPos+=rnd((target-yPos)*weight,8);
     }
+    // GROUND081: settle the chase rival before the stock suspension pass.
+    if(!front && depth> -8192 && depth<8192)
+        yPos=settle81(yPos,on.frontY+pivot,on.rearY+pivot,on.rearRow+pivot,depth);
     int motion71=motion51(model,pose,z,front);
     if(front && flank){
         // Match the visible front tyre to its own road row. A mean of
@@ -247,6 +262,21 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
     int mx=(on.x+128)>>8,my=(yPos+128)>>8;
     int cx=mx+rnd((image->x0+image->x1+1-center*2)*z,9);
     int cy=my+rnd((image->y0+image->y1+1-level*2)*z,9);
+    // During an overtake a new source pose can move the silhouette
+    // across the screen edge before the projected vehicle has left.
+    // Transfer its lateral origin to the live road centre sample.
+    // No screen clamp: continue projecting even beyond the viewport.
+    if(!front && !link && flank){
+        int weight=rnd(flank*clamp((20*4096-distance)>>7,0,256),8);
+        // The chase road stretches transverse distances by 9/8.
+        // On a deep camera swing undo that stretch in the vehicle
+        // projection, easing from 30 to 60 degrees of camera yaw.
+        int mid=(cameraSample44[3]+128)>>8;
+        int swing=clamp((mag(lookYaw)-30*256)/30,0,256);
+        int shift=mid-cx-rnd((mid-120)*swing*57,17);
+        int offset=rnd(shift*weight,8);
+        mx+=offset;cx+=offset;
+    }
     if(cx+((W+3)>>1)<=0||cx-((W+2)>>1)>=240||cy< -48||cy>=211)return;
     unsigned tile=384;
     int start=items;
