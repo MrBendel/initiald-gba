@@ -10,7 +10,7 @@ static int clockLevel19=2;
 static const u8 startSeconds19[5][18]={
 #include "timers.h"
 };
-static int mode19, slot19, pick19, enemy19, level19, timer19;
+static int mode19, slot19, pick19, enemy19, level19;
 static int lastAward,points19;
 static unsigned stars19,cleared19,twice19,complete19;
 static u8 attempts19[16];

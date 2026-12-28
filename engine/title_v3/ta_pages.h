@@ -427,7 +427,7 @@ static void showTaResults(void){
     // R23 handles Legend/Bunta dialogs once, after summary and tuning.
     int pages[7],length=0,index=0,no=0;
     u8 code34[14]={0};
-    int buy=0,closed=0,remaining=879,seen27=0;
+    int buy=0,closed=0,buyPhase=-1,seen27=0;
     pages[length++]=201;
     if(!BATTLE && !timeUp)pages[length++]=202;
     if(timedMode==LIMIT_DRIVE&&!stage)pages[length++]=205;
@@ -465,11 +465,9 @@ static void showTaResults(void){
         int panel27=panelPage27(which,buy,closed)&~seen27;
         if(panel27){initialPanel27(which);seen27|=panel27;}
         if(timed32&&which==203){
-            postTimer32(1,postDigits32(1,RANK_TIME32));
             REG(0x54)=16;REG(0x50)=0x00c4; // Darken only BG2 in Mode 3.
         }
         if(which==207){REG(0x54)=16;REG(0x50)=0x00c4;}
-        if(timed32&&which==204)postTimer32(0,postDigits32(0,ASK_TIME32));
         if(story33&&which==201&&panel27){REG(0x54)=16;REG(0x50)=0x00c4;}
         taPresent(screen,which);
 #ifdef TOUR_RED72
@@ -482,12 +480,15 @@ static void showTaResults(void){
         int hit;
         if(which==206&&grant22.kind==3&&!closed){
 #ifdef DUSK_AUDIO
-            if(remaining==879)effect(S_CHANGE);
+            if(buyPhase<0)effect(S_CHANGE);
 #endif
-            do{blank();hit=taButtons();}while(--remaining>0&&!(hit&(A|START|B|240)));
-            // OriginalTuningChild phase 0 honors confirm on the last tick.
-            // B still passes. Timeout alone cannot authorize a purchase.
-            if((hit&B)||(!remaining&&!(hit&(A|START))))buy=0;
+            // The debit sound uses the owner's phase modulo three.
+            // Neither purchase nor refusal may be triggered by idling.
+            do{
+                blank();hit=taButtons();
+                if(++buyPhase==3)buyPhase=0;
+            }while(!(hit&(A|START|B|240)));
+            if(hit&B)buy=0;
             else if(!(hit&(A|START))){
 #ifdef DUSK_AUDIO
                 effect(S_CHANGE);
@@ -508,9 +509,9 @@ static void showTaResults(void){
             if(which==204&&answer>=0){taContinue=!answer;return;}
             hit=answer<0?B:A;
         }else if(story33){
-            hit=watchStory33(which,panel27,remaining,buy);
+            hit=watchStory33(which,panel27,buyPhase,buy);
             if(!hit){++index;continue;}
-        }else if(panel27)hit=watchPanel27(which,remaining);
+        }else if(panel27)hit=watchPanel27(which,buyPhase);
         else do{blank();hit=taButtons();}while(!(hit&(A|START|B|(which==204?240:0))));
         if(hit&B){
             if(index>0)--index;
