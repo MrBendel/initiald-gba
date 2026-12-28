@@ -75,7 +75,8 @@ static FAST void v3Char(u16 *buffer,int x,int y,int ch,int color){
         pos+=((y+j)&7)==7?98:2;
     }
 }
-static FAST void v3Time(u16 *buffer,int x,int y,unsigned ms,int available){
+// Runs about once a second, so it does not need IWRAM.
+static __attribute__((noinline)) void v3Time(u16 *buffer,int x,int y,unsigned ms,int available){
     unsigned min=ms/60000,sec=ms/1000%60;
     const int color=0;
     if(min>99){min=99;sec=59;ms=999;}

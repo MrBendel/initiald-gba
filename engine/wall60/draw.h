@@ -25,11 +25,12 @@ static __attribute__((noinline)) void drawPosts60(void){
         int x=(cx+((p->side*sx)>>8)+128)>>8;
         if((unsigned)(x+1)>=242)continue;
         int sy=frontView?sx:((sx*228+128)>>8);
-        int roof=horizon+1+((d+128-((p->top*sy)>>6))>>8);
+        int roof=horizon+1+((d+128-((p->top*sy)>>6))>>8)-hillShift(d);
         int u=clamp(x+(pan&7),0,247);
         const u8 *map=seam58+frontView*(65*128);
         int base=edge58(map,support,u)+1;
         if(base>horizon+4)base=horizon+4;
+        base+=hillDrop;
         // Fade into the horizon by growing the upper tip, not by moving the foot.
         if(gap>(46<<12)){
             int reveal=clamp(((64<<12)-gap)>>8,0,288);

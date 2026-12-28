@@ -244,6 +244,7 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
         yPos+=rnd((target-yPos)*flank,8);
     }
     yPos+=motion71;
+    yPos-=hillCar(cameraSample44[12]-horizon*256);
     int mx=(on.x+128)>>8,my=(yPos+128)>>8;
     int cx=mx+rnd((image->x0+image->x1+1-center*2)*z,9);
     int cy=my+rnd((image->y0+image->y1+1-level*2)*z,9);

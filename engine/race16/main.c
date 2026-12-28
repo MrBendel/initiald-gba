@@ -404,17 +404,26 @@ static inline int skyBase(void){ return frontView?84:80; }
 // Keep the angular panorama fixed. Spread the final texels over the
 // low shoulder instead of extending its last row as vertical stripes.
 static u8 skyRows[160],skyLines33[2];
+static u8 hillSkyRows[160],hillBankDrop[2]; // skyRows lowered by hillDrop
+static int hillDrop=-1;
 static void prepareLamp27(void);
 static void skyPrepare(void){
     skyLines33[0]=skyLines33[1]=0;
+    hillDrop=-1;
     prepareLamp27();
     int step=65536/skyBase();
     for(int y=0;y<160;y++){
         int sy=clamp((y*step)>>10,0,clamp(21+(y>>1),0,63));
-        skyRows[y]=(u8)(sy-y);
+        hillSkyRows[y]=skyRows[y]=(u8)(sy-y);
     }
 }
 static inline int mix(int a,int b){(void)b;return a;}
+#ifndef HILL_LATE
+#define HILL_LATE (courseId>=16?65:80) // scanline after which the panorama waits one frame
+#endif
+enum { HILL_UP=20, HILL_ROWS=96, HILL_NEAR=48, HILL_STEPS=24, HILL_DROP=18 };
+static i16 hillRow[HILL_UP+HILL_ROWS+8]; // Q8 flat row, by display line+HILL_UP
+static int hillTop;
 #include "lamps.h"
 #if defined(DUSK_LAYOUT) && !defined(DUSK_CROWN)
 static int layoutAim;
@@ -726,6 +735,7 @@ static FAST __attribute__((naked)) unsigned raster27(const Raster27 *state,const
     );
 }
 #endif
+#include "../hill1/hill.h"
 static FAST void project(void){
     int m=car.s>>12,f=car.s&4095;
     const Route *here=route+m;
@@ -947,22 +957,28 @@ static FAST void project(void){
         row[y].y=t<<8;
     }
 #endif
+    hillApply(row+h);
     mapCam=cam;mapLateral=lateral;
     invSky=frontView?65536/84:65536/80;
 }
 #include "bank.h"
 #include "../wall62/draw.h"
-static FAST void finishMap(int link){
+// About 120 cycles of its own per frame, so it does not need IWRAM.
+static __attribute__((noinline)) void finishMap(int link){
     int cam=mapCam,lateral=mapLateral;
     // The normal path computes a panorama over two frames.
     // With both cars turning at once, a missed VBlank also misses the
     // link slot. Postpone this slice of the distant panorama instead.
     // Preserve both the pending half and its sampling angle. Never present
     // unfinished tiles or postpone the initial image or a camera reset.
-    if(link && pending==0 && LINE>=(link==2?91:courseId>=16?89:84) && LINE<160){
-        ready=0;
+    // Bent roads use the same relief in solo play, never twice in a row.
+    static u8 held;
+    int late=link==2?91:link?(courseId>=16?89:84):held?160:HILL_LATE;
+    if(pending==0 && LINE>=late && LINE<160){
+        ready=0;held=1;
         pan=activePan;
     }else{
+        held=0;
         if(pending<=0){samplePan=pan;cutBanks();project62();}
         terrainMap(car.s,cam,link);
         if(ready && wireLive62)compose62();
@@ -1287,11 +1303,12 @@ static FAST void place(int type,int meter,int side,int tall,int flip,int rise,in
         // per input step. Never switch mip based on instantaneous load.
         if((unsigned)height<=64)height=treeMip68[height];
 #endif
-        foot=treeFoot58(type,flip,x,foot,height,record);
+        foot=treeFoot58(type,flip,x,foot,height,record)-hillShift(r);
         if(height>32 && signShapes[type][0].h==32){tall70(type,x,foot,height,flip);return;}
         if(height>64){closeTree68(type,x,foot,height,flip,record);return;}
         seed=0;
     }
+    else foot-=hillShift(r);
     // OBJ palette 14 is reserved for R70 parked vehicle cards.
     if(!seed && !tree && mag(x-120)>48 && height>8){
         const Shape *s=signShapes[type];
