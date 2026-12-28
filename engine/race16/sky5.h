@@ -406,7 +406,7 @@ static FAST void terrainMap(int station,int cam,int link){
     int startCol=stage==1?split:0;
     int endCol=stage==0?split:31;
     if(link && stage>=0){
-        int left=(link==2?106:99)-(int)LINE;
+        int left=(link==3?84:link==2?106:99)-(int)LINE;
         int columns=left>0?left*3/4:0;
         if(endCol>startCol+columns)endCol=startCol+columns;
         split=endCol;

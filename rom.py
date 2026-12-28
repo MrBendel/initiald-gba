@@ -1,4 +1,4 @@
-"""ARM7TDMI build for Tour v0.8.0 (R75). Every private include and binary is checked."""
+"""ARM7TDMI build for Tour v0.8.1 (R80 integration). Every private include and binary is checked."""
 from pathlib import Path
 import csv
 import hashlib
@@ -14,7 +14,7 @@ ENGINE = HERE / 'engine'
 BASE = 0x08000000
 SIZE = 32 << 20
 TARGET = 'TR75RED6.gba'
-REFERENCE = '53f43d806fa159fa55f0cadeb88e91a11b9629b90f37d99a5cffae4e1f35580a'
+REFERENCE = '0617d491944a5687bbd6fe2b29541906a3c30c0977cc9f6b03b4d8e4672155f9'
 ZIG_VERSION = '0.15.2'
 
 
@@ -123,6 +123,8 @@ def stage(data, work):
         to.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(data/path, to)
     require(ready(report(work)), 'Inputs changed during staging')
+    from landscape.revision80 import finish
+    finish(work, resources)
     from plates import generate
     generate(work / 'build')
     for p in sorted(ENGINE.rglob('*')):
@@ -201,11 +203,12 @@ def inspect(work, rom, used, compiler):
     require(sym['__bss_start'] <= sym['mirror72'] <= sym['__bss_end'] - 32768, 'Bad save mirror')
     address, length = sections['.assets']
     require(address - BASE + length == used and not rom[used:].strip(b'\xff'), 'Bad asset range')
+    from landscape.revision80 import LINKED
     last = address - BASE
     for item in manifest('r75.csv'):
         pos = sym[item['symbol']] - BASE
         end = pos + int(item['size'])
-        require(last <= pos < end <= used and sha(rom[pos:end]) == item['sha256'],
+        require(last <= pos < end <= used and sha(rom[pos:end]) == LINKED.get(item['symbol'], item['sha256']),
                 'Wrong linked bytes: ' + item['symbol'])
         last = end
     cue = sym['chimeData53'] - BASE

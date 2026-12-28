@@ -3,13 +3,13 @@
 #include "clock.h"
 // The owner runs only in the Legend and Bunta result loops. Return zero
 // on an automatic advance. Do not synthesize a key, a chime or an award.
-static __attribute__((noinline)) int watchStory33(int id,int live,int remaining,int bought){
+static __attribute__((noinline)) int watchStory33(int id,int live,int buyPhase,int bought){
     int kind=grant22.kind,flashes=0;
     int ticks=storyTicks33(id,kind,grantRows22,tuning22.flags,bought);
     int paid=id==206&&kind==3&&bought;
     if(live&&paid)panelCue27(11,1); // Tick 0 coincides with YES.
     for(int tick=0;tick<ticks;tick++){
-        if(live)panelTick27(id,remaining,tick+paid,&flashes);
+        if(live)panelTick27(id,buyPhase,tick+paid,&flashes);
         else blank();
         if(live&&id==201&&tick<=30)REG(0x54)=storyDim33(tick,1);
         int edge=taButtons();

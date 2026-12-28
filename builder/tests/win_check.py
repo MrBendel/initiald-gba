@@ -2,9 +2,9 @@
 from pathlib import Path
 import json, re, struct, hashlib, subprocess
 if not __debug__: raise RuntimeError('Use Python without -O')
-exe=Path('dist/Windows/InitialDRomBuilder-0.8.0.exe')
+exe=Path('dist/Windows/InitialDRomBuilder-0.8.1.exe')
 data=exe.read_bytes()
-package=Path('build/InitialD-080.tour').read_bytes()
+package=Path('build/InitialD-081.tour').read_bytes()
 assert data[:2]==b'MZ'
 pe=struct.unpack_from('<I',data,60)[0]
 assert data[pe:pe+4]==b'PE\0\0'

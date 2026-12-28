@@ -32,9 +32,6 @@ static inline void panelBack31(u16 *dst,int headerOnly){
 static inline const u16 *panelWeather31(int originalOffset){
     return uiArt+4260+(originalOffset-53296);
 }
-static inline const u16 *panelDigit31(int digit){
-    return modeArt19+6480+225*digit;
-}
 static inline void panelMode31(u16 *dst,unsigned sourceY){
     panelRows31(dst,modeArt19+30*sourceY,240);
 }

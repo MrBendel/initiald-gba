@@ -28,66 +28,46 @@ static void buttons23(int next,int no){
         centerText(x+54,117,label,HEAVY,i==no?TEXT:MUTED);
     }
 }
-// 0F0600 draws floor(timer/60), centered without leading zeroes.
-static void digits33(int seconds){
-    fillBox(207,76,24,7,INK);
-    taNumber(seconds>9?225:222,76,seconds,seconds>9?2:1);
-}
-static void drawChoice23(int next,int no,int seconds){
+static void drawChoice23(int next,int no){
     taHeader(next?(rival.win>0?"NEXT RIVAL":"REMATCH"):"CONTINUE?",ACTIVE.caption,1);
     face19(enemy19,10,33);
     textRun(70,40,opponent19(),HEAVY,TEXT);
     textRun(70,54,model19(),SMALL,ICE);
     textRun(70,73,next?"BATTLE THIS RIVAL?":"KEEP THIS DRIVER?",NORMAL,TEXT);
     textRun(70,88,next?"RACE OR COURSE SELECT":draft.name,SMALL,GOLD);
-    fillBox(206,67,26,25,INK);borderBox(206,67,26,25,SEA);
-    digits33(seconds);
     buttons23(next,no);
     fillBox(14+111*no,133,98,2,GOLD);
     keyPrompt(8,146,"D-PAD","CHANGE",SEA);keyPrompt(104,146,"A","OK",RED);
     keyPrompt(166,146,"B",next?"COURSE":"TITLE",EDGE);
 }
-// Update only affected rows. A full card transfer for every countdown
-// change or confirmation flash would extend the original choice interval.
-static void repaint33(int next,int no,int old,int left,int *shown,int redrawMark,int visible){
-    int seconds=left/60;
+// Refresh the changed rows and keep the confirmation flash.
+static void repaint33(int next,int no,int old,int redrawMark,int visible){
     if(old!=no)buttons23(next,no);
-    if(*shown!=seconds)digits33(seconds);
     if(redrawMark||old!=no){
         fillBox(14,133,209,2,NAVY);
         if(visible)fillBox(14+111*no,133,98,2,GOLD);
     }
     blank();
     if(old!=no)dma(screen+108*240,VR(108*480),24*480);
-    if(*shown!=seconds){dma(screen+76*240,VR(76*480),7*480);*shown=seconds;}
     if(redrawMark||old!=no)dma(screen+133*240,VR(133*480),2*480);
 }
-// Free play. Continue expires to NO even with a simultaneous A. Next
-// Rival accepts the current option, including a last-tick change.
 static int choose23(int next){
-    int left=879,no=0,shown=left/60,old=0,mark=1;
-    drawChoice23(next,no,shown);
+    int no=0,old=0,mark=1;
+    drawChoice23(next,no);
     taPresent(screen,next?195:194);
-    while(left){
-        --left;
-        repaint33(next,no,old,left,&shown,0,1);
+    for(;;){
+        repaint33(next,no,old,0,1);
         old=no;
         int hit=taButtons();
         if(hit&(UP|LEFT))no=0;
         if(hit&(DOWN|RIGHT|B))no=1;
-        if((hit&(A|B|START))||!left){
-            if(!next&&!left)no=1;
-            break;
-        }
+        if(hit&(A|B|START))break;
         if(old!=no)soundChime(1870,3);
     }
     soundChime(1936,3);
-    // OriginalLegendReturn freezes the Continue timer during confirmation,
-    // then waits four credit ticks. DrawNextRival keeps counting down.
     for(int t=1;t<=(next?41:45);++t){
-        if(next&&left)--left;
         int visible=t<=41&&!!(t&6);
-        repaint33(next,no,old,left,&shown,visible!=mark,visible);
+        repaint33(next,no,old,visible!=mark,visible);
         old=no;mark=visible;
         taButtons();
     }

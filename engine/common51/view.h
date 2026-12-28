@@ -30,20 +30,12 @@ static __attribute__((noinline)) int chooseView51(int k,int heading,int ray,int 
     // D*tan(theta) represents the longitudinal ray. The road's chase
     // lens scales transversal offsets by 9/8; undo that on the ray.
     // Let the camera contribute to angle selection, never to a shear.
-    int axis=bearingAngle51(-k,front?10800:16748);
-    int relative=axis;
-    if(!front && fade<256){
-        int viewing=yaw-lateral;
-        int residual=clamp(viewing-axis,-3072,3072);
-        // Use the heading of the local road to avoid lane-direction drift
-        // as the gap opens. Ease into the last view on a sharp bend.
-        relative+=rnd(residual*28,8);
-        int over=mag(relative)-28*256;
-        if(over>0){
-            int limited=28*256+((over*9)>>4);
-            relative=relative<0?-limited:limited;
-        }
-    }
+    // R80: project the car's *heading* into the available yaw range
+    // first, then subtract the bearing of its centre in the same 3D
+    // camera. A saturated chord alone can show the wrong flank for
+    // the entire duration of a pass across the screen.
+    int relative=front?bearingAngle51(-k,10800):
+                       clamp(yaw,-26*360,26*360)-lateral;
     if(fade){
         int far=bearingAngle51(ray,front?2159:1806);
         relative+=rnd((far-relative)*fade,8);

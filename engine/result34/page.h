@@ -19,14 +19,6 @@ static void unpack34(unsigned chunk,void *dst){
     audioPump(1);
 #endif
 }
-static void clock34(int seconds){
-    const u16 *digits=(const u16 *)objectImage;
-    const u16 *tens=digits+(seconds/10)*224,*ones=digits+(4+seconds%10)*224;
-    for(int y=6;y<20;y++){
-        u16 *dst=screen+y*240+187;
-        for(int x=0;x<16;x++){dst[x]=*tens++;dst[x+16]=*ones++;}
-    }
-}
 static void glow34(int level){
     const u16 *base=(const u16 *)objectImage+CLOCK_WORDS34;
     u16 *delta=(u16 *)objectImage+CLOCK_WORDS34+GLOW_WORDS34;
@@ -74,24 +66,19 @@ static __attribute__((noinline)) void drawRecord34(const u8 code[14]){
     if(code[8]==11||code[9]==11)screen[38*240+140]=2113;
     unpack34(11,objectImage);
     unpack34(12,objectImage+2*CLOCK_WORDS34);
-    clock34(CARD_TIME34/80);glow34(5);
+    glow34(5);
 }
 static __attribute__((noinline)) int waitRecord34(void){
     Visit34 v={0,0};
     const u8 *pulse=pulse34;
     int left=*pulse>>4;
     for(;;){
-        // Advance the visual preparation before blank(). Transfer only the
-        // two changed bands so the widget matches the owner on this tick.
-        int clock=v.age<CARD_TIME34&&(CARD_TIME34-v.age)%80==0;
         int glow=left>0&&--left==0;
-        if(clock)clock34(seconds34(&v)-1);
         if(glow){
             glow34(*pulse&15);
             left=*++pulse>>4;
         }
         blank();
-        if(clock)dma(screen+6*240,VR(6*480),14*480);
         if(glow)dma(screen+43*240,VR(43*480),8*480);
         int hit=taButtons();
         int edge=step34(&v,hit,prev);
