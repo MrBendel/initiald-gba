@@ -27,26 +27,11 @@ static void modeStrip19(int y, int sourceY, int height) {
 }
 #endif
 
-static void drawMode19(int mode, int unlocked, int points, int remaining) {
+static void drawMode19(int mode, int unlocked, int points) {
     modeStrip19(0, 0, 24);
     for (int i = 0; i < 3; i++)
         modeStrip19(24 + i*32, 24 + (2*i + (mode == i))*32, 32);
 
-    // Two independent digit sheets in the common menu bank.
-    if (remaining < 0) remaining = 0;
-    if (remaining > 15) remaining = 15;
-    for (int k = 0; k < 2; k++) {
-        int digit = (k ? remaining % 10 : remaining / 10) + (remaining <= 5 ? 10 : 0);
-#ifdef S31_PANEL
-        const u16 *src = panelDigit31(digit);
-#else
-        const u16 *src = modeArt19 + 240*216 + digit*225;
-#endif
-        for (int j = 0; j < 15; j++) {
-            u16 *dst = screen + 240*(j+4) + 204 + 15*k;
-            for (int x = 0; x < 15; x++, src++) if (!(*src & 0x8000)) dst[x] = *src;
-        }
-    }
     if (!unlocked) {
         fillBox(12, 108, 44, 10, INK);
         borderBox(12, 108, 44, 10, GOLD);

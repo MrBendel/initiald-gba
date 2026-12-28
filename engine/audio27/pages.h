@@ -51,7 +51,7 @@ static void mandatoryRow27(int t,int cue){
 }
 // One original animation sample, including its VBlank. Shared by
 // the TA watcher and the automatic Legend/Bunta result owner.
-static __attribute__((noinline)) void panelTick27(int id,int remaining,int t,int *flashes){
+static __attribute__((noinline)) void panelTick27(int id,int buyPhase,int t,int *flashes){
     int kind=grant22.kind,blink=*flashes;
     int y=-1,h=7;
     if(id!=206){
@@ -70,7 +70,7 @@ static __attribute__((noinline)) void panelTick27(int id,int remaining,int t,int
             }
         }
     }else if(kind==3){
-        int cue=debitCue27(t,878-remaining);
+        int cue=debitCue27(t,buyPhase);
         if(cue&&(cue!=5||t<126))panelCue27(cue,1);
         if(t>=123&&t<=182){
             amountRow27(id,(int)debit27(t,points19,grant22.price),GOLD);
@@ -90,10 +90,10 @@ static __attribute__((noinline)) void panelTick27(int id,int remaining,int t,int
 }
 // Present only dirty rows. The prior controls and the replay deadlines
 // stay live throughout the animation, including during the leading hold.
-static __attribute__((noinline)) int watchPanel27(int id,int remaining){
+static __attribute__((noinline)) int watchPanel27(int id,int buyPhase){
     int hit=0,blink=0;
     for(int t=0;;){
-        panelTick27(id,remaining,t,&blink);
+        panelTick27(id,buyPhase,t,&blink);
         hit=taButtons();
         if(hit&(A|START|B))break;
         // Avoid signed overflow on an unattended results page.

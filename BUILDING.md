@@ -76,7 +76,7 @@ Your ROM is **`../tour-r75/release/TR75RED6.gba`**. From the `initiald-gba` dire
 The 32 MiB ROM built from `main` has the following SHA-256 digest.
 
 ```text
-fef06f412439f9209c2cd8f69350f7809ae462a73229b2850a837ff0ca2db9f3
+6c4ffff4389235f642503decfe071fe5282f52ab7cc302542652cbca62c8493f
 ```
 
 To check the driver plate in game, enter a driver name and start a race in chase view. The first three characters should appear on the rear plate.
@@ -101,7 +101,7 @@ To check the driver plate in game, enter a driver name and start a race in chase
 
 ## Verification for v0.8.1
 
-Two ARM builds from 338 verified conversion files produced identical ROMs. All 268 linked sections matched their expected hashes. The complete PC conversion was not repeated for this update. On Linux, 88 unit tests and 26 shared builder checks passed. Windows and macOS packages passed static checks. See [the release notes](RELEASES.md) for the driving, audio and save tests.
+Two ARM builds from 338 verified conversion files produced identical ROMs. All 268 linked sections matched their expected hashes. The complete PC conversion was not repeated for this update. On Linux, 91 unit tests and 26 shared builder checks passed. Windows and macOS packages passed static checks. See [the release notes](RELEASES.md) for the driving, audio and save tests.
 
 ## Tests on earlier builds
 

@@ -320,7 +320,7 @@ static void menuPaint(void){
     if(page==UI_DATA&&recordPage37){paintRecords37();return;}
     if(page==UI_DATA&&panel27){drawLoop27();return;}
     if(page==UI_DATA&&prefPanel34){paintPref34();return;}
-    if(page==UI_MODE){drawMode19(mode19,buntaOK(),points19,timer19/80);
+    if(page==UI_MODE){drawMode19(mode19,buntaOK(),points19);
         if(allow53){fillBox(0,131,240,13,NAVY);centerText(120,133,"ACCEPTING CHALLENGERS",NORMAL,GOLD);}
         return;}
     if(page<=UI_DELETE){saveSelect();return;}
@@ -499,7 +499,7 @@ static void nameKeys(int hit){
             draft.name[0]='S';draft.name[1]='E';draft.name[2]='G';draft.name[3]='A';
             draft.name[4]=0;editLen=4;
         }
-        commitDraft();mode19=STREET;timer19=1279;page=UI_MODE;
+        commitDraft();mode19=STREET;page=UI_MODE;
     }else if((hit&A)&&editLen<5&&(typing!=38||editLen)){
         draft.name[editLen++]=kb[typing];draft.name[editLen]=0;
         if(editLen==5)typing=39;
@@ -620,7 +620,7 @@ static __attribute__((noinline)) int handleMenu(int hit){
             notice43=0;page=UI_ACTIONS;replacing=0;makeDraft();load19(driverIndex);
         }else if(accept&&notice43==1){
             notice43=0;
-            if(replacing){commitDraft();mode19=STREET;timer19=1279;page=UI_MODE;}
+            if(replacing){commitDraft();mode19=STREET;page=UI_MODE;}
             else{accept43(driverIndex);page=UI_DATA;}
         }
         return 0;
@@ -655,7 +655,7 @@ static __attribute__((noinline)) int handleMenu(int hit){
         else if(page==UI_RIVAL){page=UI_COURSE;selectCourse19();}
         else if(page==UI_COURSE){
             if(mode19==QUICK)mode19=STREET;
-            timer19=1279;page=UI_MODE;rainMode=0;switchRoute(courseId);
+            page=UI_MODE;rainMode=0;switchRoute(courseId);
         }
         else{
             if(mode19!=ATTACK&&page==UI_WEATHER&&rainMode){rainMode=0;switchRoute(courseId);}
@@ -746,7 +746,7 @@ static __attribute__((noinline)) int handleMenu(int hit){
 #ifdef TOUR_CARD43
             if(draft.used&&!inspect43(driverIndex,draft.model,0))break;
 #endif
-            if(draft.used){commitDraft();mode19=STREET;timer19=1279;page=UI_MODE;}
+            if(draft.used){commitDraft();mode19=STREET;page=UI_MODE;}
             else if(tuneCount22(draft.model)==1){packagePick22=0;editCourse22=0;page=UI_NAME;}
             else openTune22(0);
         }
@@ -761,7 +761,7 @@ static __attribute__((noinline)) int handleMenu(int hit){
 #ifdef TOUR_CARD43
                 if(!inspect43(driverIndex,draft.model,0))break;
 #endif
-                commitDraft();mode19=STREET;timer19=1279;page=UI_MODE;
+                commitDraft();mode19=STREET;page=UI_MODE;
             }else page=UI_NAME;
         }
         break;
@@ -770,11 +770,7 @@ static __attribute__((noinline)) int handleMenu(int hit){
         if(delta)mode19=cyclePick(mode19,delta,3);
         if(hit&R){mode19=QUICK;accept=1;}
         if(accept){
-            if(mode19==CHALLENGE && !buntaOK()){
-                if(timer19)break;
-                // The final tick selects first, then redirects locked Bunta.
-                mode19=ATTACK;
-            }
+            if(mode19==CHALLENGE && !buntaOK())break;
             timedMode=mode19==ATTACK?LIMIT_DRIVE:DUEL;
             draft.section=0;slot19=0;selectCourse19();page=UI_COURSE;
         }
@@ -837,7 +833,6 @@ static __attribute__((noinline)) int handleMenu(int hit){
     }
     return 0;
 }
-#include "../menu38/setup.h"
 #include "../visit43/owner.h"
 static void openDriverMenu(void){
     recordPage37=recordRow37=0;
@@ -870,7 +865,7 @@ static void openDriverMenu(void){
         // No solo result processing, profile commit or automatic rematch.
         options34=(u8)getPref34(driverIndex);
         makeDraft();load19(driverIndex);
-        page=UI_MODE;timer19=1279;
+        page=UI_MODE;
 #ifdef DUSK_AUDIO
         menuAudio(M_SELECT);
 #endif
@@ -883,7 +878,6 @@ static void openDriverMenu(void){
     allow53=0;if(started)menuTitle();
 #endif
     started=1;
-    Setup38 setup={0};
     CourseConfirm course43={.phase=CC_DONE};
     int bypass43=0;
     int redraw=1,heldFrames=0;u16 accepted=0;
@@ -898,12 +892,7 @@ static void openDriverMenu(void){
 #ifdef DUSK_AUDIO
             menuAudio(page<UI_MODE?M_TYPE:M_SELECT);
 #endif
-            enterSetup38(&setup,page);
             menuPaint();
-#ifdef TOUR_CARD43
-            if(!notice43)
-#endif
-            if(timedSetup38(page))setupDigits38(setup.left);
 #ifdef DUSK_AUDIO
             audioPump(1);
 #endif
@@ -932,12 +921,6 @@ static void openDriverMenu(void){
             redraw=0;
         }else{
             blank();
-            // The Mode 3 canvas remains live. Only transfer its header when
-            // a second changes. Skip the expensive 3D car and panel redraw.
-            if(setup.left%60==59){
-                setupDigits38(setup.left);
-                dma(screen,VR(0),240*24*2);
-            }
         }
 #ifdef DUSK_TA
         taSeed++;
@@ -951,13 +934,7 @@ static void openDriverMenu(void){
         }else heldFrames=0;
         int last43=prev;
         prev=k;report[3]=k;
-#ifdef DUSK_TA
-#ifdef TOUR_CARD43
-        if(!notice43)
-#endif
-        hit=setupHit38(&setup,hit);
-        report[57]=setup.left;
-#endif
+        report[57]=0; // Reserved setup countdown field.
         if(page>=UI_COURSE&&mode19<=CHALLENGE){
             if(course43.phase==CC_DONE||cc_ready(&course43))bypass43=hit&START;
             if(courseTick43(&course43,k,last43,&redraw)){
@@ -969,18 +946,10 @@ static void openDriverMenu(void){
             continue;
         }
         report[58]=0;
-        if(page==UI_MODE){
-            if(hit&SELECT){
-                if(lobby29())break;
-                timer19=1279;redraw=1;continue;
-            }
-            if(timer19>0){
-                if(timer19%80==0)redraw=1;
-                --timer19;
-            }
-            // Native commits on 1 -> 0. Include the last directional input.
-            // B and R retain their Back and Quick shortcuts.
-            if(!timer19&&!(hit&(B|R)))hit|=A;
+        // Wait for a real input, including after returning from Link.
+        if(page==UI_MODE && (hit&SELECT)){
+            if(lobby29())break;
+            redraw=1;continue;
         }
         if(!hit)continue;
         soundChime((hit&B)?1780:(hit&(A|START))?1936:1870,3);

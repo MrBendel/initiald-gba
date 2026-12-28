@@ -16,8 +16,8 @@ never replaces existing files, and does not run the restored ROM. Allow 40 MiB o
 
 The supported 236,940,011-byte image must match the entire expected SHA-256.
 GD SHA-256    9be8db03c0f75415373937545786ac6f6b9d12627f0f0584ff9f2f5cd414cf8e
-ROM SHA-256   fef06f412439f9209c2cd8f69350f7809ae462a73229b2850a837ff0ca2db9f3
-The 32 MiB build saves tracks on confirmation and updates battle rendering and rival poses.
+ROM SHA-256   6c4ffff4389235f642503decfe071fe5282f52ab7cc302542652cbca62c8493f
+The 32 MiB build removes menu deadlines, saves confirmed tracks and improves battle graphics.
 The night lighting fix and driver plates are included. The title now shows v 0.8.1.
 The suggested filename is InitialD-GBA-Tour-v0.8.1.gba.
 Start the new ROM from power-on. Avoid loading a save state from an earlier build.
