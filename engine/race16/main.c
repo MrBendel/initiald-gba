@@ -959,7 +959,7 @@ static FAST void finishMap(int link){
     // link slot. Postpone this slice of the distant panorama instead.
     // Preserve both the pending half and its sampling angle. Never present
     // unfinished tiles or postpone the initial image or a camera reset.
-    if(link && pending==0 && LINE>=(link==2?91:courseId>=16?89:84) && LINE<160){
+    if(link && pending==0 && LINE>=(link==3?72:link==2?91:courseId>=16?89:84) && LINE<160){
         ready=0;
         pan=activePan;
     }else{
@@ -1532,7 +1532,11 @@ static void render(void){
         // Finish the foreground metal before the tree pass. On crowded
         // lines the rasterizer may exhaust its OBJ budget before the
         // final indices even if a later object has higher BG priority.
-        finishMap(vs29.active ? (rainMode && night ? 2 : 1) : 0);rail();
+        // A chase battle may need two fresh vehicle poses on the same
+        // tick. Share the bounded panorama scheduler with link races.
+        finishMap(vs29.active ? (rainMode && night ? 2 : 1) :
+                  (BATTLE && !frontView ? 3 : 0));
+        rail();
 #ifdef FAST_RAIL33
         if(!railCount)railEnd64();
 #endif
@@ -1599,7 +1603,12 @@ static void loadArt(int menu){
     dma(taArt,(void*)0x050001e8,24);
 #endif
 }
+// HBlank repeat reloads the destination, not the source. The CPU may
+// already be writing the other bank when it misses a display deadline.
+static unsigned postedBank81;
+
 static inline void raster53(void){
+        postedBank81=bank;
         // Line zero is the transparent sample for the panorama. The HBlank
         // before each subsequent scanline reloads PA,PB,PC,PD,X and Y.
         volatile u32 *bg=(volatile u32*)0x04000020;
@@ -1717,8 +1726,39 @@ static void data(void){
 #endif
 // Read Timer 2 at a consistent point on VBlank. A ROM polling loop can
 // straddle a timer edge when the new body decoder changes the arrival time.
+// A late render must not let the three scanline streams read a second
+// set of 160 rows beyond the presented buffers. Only rewind DMA while
+// blanked. Do not upload unfinished OBJ/road data or touch audio DMA2.
+// The already armed night VCOUNT handler will switch BG1 back to the
+// beam at the same row as the original frame.
+static __attribute__((noinline)) void repeatRaster81(void){
+    if(!(REG(0xba)&0x8000) || LINE>=227)return;
+    unsigned shownBank=postedBank81;
+    volatile u32 *road=(volatile u32*)0x040000b0;
+    volatile u32 *bg=(volatile u32*)0x04000020;
+    REG(0xba)=0;
+    REG(0xc6)=0;
+    if(lampIRQ.active){
+        REG(0xde)=0;
+        REG(10)=SKY_BG1;
+        REG(0x40)=beamWindow[shownBank][0];
+        volatile u32 *window=(volatile u32*)0x040000d4;
+        window[0]=(u32)&beamWindow[shownBank][1];
+        window[2]=0xa2400001;
+    }
+    bg[0]=bg[1]=bg[2]=bg[3]=0;
+    *(volatile u32*)0x04000014=lighting[shownBank][0];
+    road[0]=(u32)&scan[shownBank][1];
+    road[2]=0xa6600004;
+    volatile u32 *offsets=(volatile u32*)0x040000bc;
+    offsets[0]=(u32)&lighting[shownBank][1];
+    offsets[2]=0xa6400001;
+}
 static FAST u16 wait46(void){
-    while(LINE>=160){}
+    if(LINE>=160){
+        repeatRaster81();
+        while(LINE>=160){}
+    }
     while(LINE<160){}
     stopRaster();
     return TICK;

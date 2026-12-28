@@ -8,7 +8,7 @@ This source release contains no game assets or playable ROM. Keep the source gam
 
 ## Current build
 
-The commands below build `main`, which includes the audio and rival car fixes, 54° headlights and three-character driver plates. The title still shows `v 0.8.0`. For the original release, follow the [tagged build instructions](https://github.com/bangooh/initiald-gba/blob/7776b083b01032a64786aaf07581e01f1588559f/README.md) and use the [release checksum](RELEASES.md#local-build-output).
+The commands below build `v 0.8.1`. The ARM link stage updates the road, mountain background and version label on a copy of verified conversion outputs. This version was tested with a pre-existing conversion cache. The [original build guide](https://github.com/bangooh/initiald-gba/blob/7776b083b01032a64786aaf07581e01f1588559f/README.md) and [release checksum](RELEASES.md#local-build-output) refer to the earlier release.
 
 ### 1. Prepare the toolchain
 
@@ -76,7 +76,7 @@ Your ROM is **`../tour-r75/release/TR75RED6.gba`**. From the `initiald-gba` dire
 The 32 MiB ROM built from `main` has the following SHA-256 digest.
 
 ```text
-53f43d806fa159fa55f0cadeb88e91a11b9629b90f37d99a5cffae4e1f35580a
+fef06f412439f9209c2cd8f69350f7809ae462a73229b2850a837ff0ca2db9f3
 ```
 
 To check the driver plate in game, enter a driver name and start a race in chase view. The first three characters should appear on the rear plate.
@@ -99,7 +99,11 @@ To check the driver plate in game, enter a driver name and start a race in chase
 4. [plates.py](plates.py) locates the rear plate in each of the 1,855 car poses before compilation. It checks that the plate fits within the sprite strips.
 5. [rom.py](rom.py) links the ARM code, verifies the embedded sections, checks memory limits and the save type, and compares the complete ROM with the expected SHA-256. The `release/` directory appears only after all checks pass.
 
-## What was tested
+## Verification for v0.8.1
+
+Two ARM builds from 338 verified conversion files produced identical ROMs. All 268 linked sections matched their expected hashes. The complete PC conversion was not repeated for this update. On Linux, 88 unit tests and 26 shared builder checks passed. Windows and macOS packages passed static checks. See [the release notes](RELEASES.md) for the driving, audio and save tests.
+
+## Tests on earlier builds
 
 ### Audio and rival cars
 
