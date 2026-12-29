@@ -6,19 +6,29 @@
 
 - **Roads climb and fall** with the original slope data on all nine courses, in both camera views. The effect is exaggerated, because the real dips and crests are only about one pixel tall on the GBA screen.
 - Guardrails, trees, signs, rival cars, ghosts and headlights follow the road. Distant scenery lowers with it on descents.
-- Car handling is unchanged.
+- **Higher camera on descents.** In chase view it eases up by about 25% and tips forward as the road drops, so more of the road shows past the car. Rival races use a milder version.
+- The car leans with the slope in daytime solo races, except on snow.
+- **Card Options** has two new rows. **HILLS** is NORMAL, OFF or STRONG. **HILL SPEED** is OFF by default; when ON, slopes change speed in rival races, but not in link play.
+- Yellow signs warn of long steep slopes in solo races, except Myogi by day.
+- Rail sparks, brake glow at night, falling leaves by day and fireflies at night. Rain and snow races have none of these. Leaves and fireflies are for solo races, and Akagi has no fireflies.
+- Car handling is unchanged with HILL SPEED off.
 - Solo play can redraw distant scenery one frame later when a frame runs long.
 
-**Known limits:** Akina Snow and chase-view battles miss more frames than in v0.8.1. Link play, full-length races, VBA Next and GBA hardware have not been tested with this version.
+**Known limits:** Akina Snow, Akagi at night and chase-view battles miss more frames than in v0.8.1. Setting HILLS to OFF removes most of the difference in solo races. The cars themselves are still drawn from the original camera height. If HILLS or HILL SPEED is changed from its default, v0.8.1 cannot read that save's Card Options and falls back to defaults. Link play, full-length races, VBA Next and GBA hardware have not been tested with this version.
 
 ## v0.8.2 한국어
 
 - 9개 코스 모두 원래 경사 데이터에 따라 **도로가 오르내립니다**. 두 시점 모두 적용됩니다. 실제 굴곡은 GBA 화면에서 1픽셀 정도에 불과해 더 크게 표현했습니다.
 - 가드레일과 나무, 표지판, 상대차, 고스트, 헤드라이트가 도로를 따라 움직입니다. 내리막에서는 원경도 함께 내려갑니다.
-- 차량 주행 성능은 그대로입니다.
+- **내리막에서 카메라가 높아집니다.** 리어뷰에서 도로가 내려가면 카메라가 약 25% 올라가며 앞으로 기울어, 차량 너머의 도로가 더 많이 보입니다. 상대차와의 대전에서는 약하게 적용됩니다.
+- 주간 1인 주행에서는 눈길을 제외하고 차체가 경사에 따라 기울어집니다.
+- **CARD OPTIONS**에 두 항목을 추가했습니다. **HILLS**는 NORMAL, OFF, STRONG 중에서 고릅니다. **HILL SPEED**는 기본값이 OFF이며, ON이면 상대차와의 대전에서 경사가 속도에 영향을 줍니다. 통신 대전에는 적용되지 않습니다.
+- 1인 주행에서 길고 가파른 경사 앞에 노란 표지판이 나옵니다. 묘기 주간은 제외됩니다.
+- 가드레일 불꽃, 야간 브레이크 불빛, 주간의 낙엽, 야간의 반딧불이를 추가했습니다. 비나 눈이 오는 경기에서는 나오지 않습니다. 낙엽과 반딧불이는 1인 주행에만 나오며, 아카기에는 반딧불이가 없습니다.
+- HILL SPEED가 OFF이면 차량 주행 성능은 그대로입니다.
 - 1인 플레이에서 화면 준비가 늦어지면 원경을 한 프레임 늦게 갱신할 수 있습니다.
 
-**알려진 제한:** 아키나 스노와 리어뷰 대전에서는 v0.8.1보다 놓치는 프레임이 많습니다. 통신 대전, 전체 코스 완주, VBA Next, GBA 실기는 이 버전에서 시험하지 않았습니다.
+**알려진 제한:** 아키나 스노와 아카기 야간, 리어뷰 대전에서는 v0.8.1보다 놓치는 프레임이 많습니다. 1인 주행에서는 HILLS를 OFF로 바꾸면 차이가 대부분 사라집니다. 차량 그림은 아직 원래 카메라 높이로 그려져 있습니다. HILLS나 HILL SPEED를 기본값에서 바꾸면 v0.8.1은 해당 저장 데이터의 CARD OPTIONS를 읽지 못하고 기본값을 사용합니다. 통신 대전, 전체 코스 완주, VBA Next, GBA 실기는 이 버전에서 시험하지 않았습니다.
 
 ## v0.8.2 verification / 검증
 
@@ -26,17 +36,18 @@ Scripted drives in headless mGBA, 50 to 90 seconds each. Position, speed, latera
 
 | Missed frames / 놓친 프레임 | v0.8.1 | v0.8.2 |
 | --- | --- | --- |
-| Five other chase-view time attack drives / 그 외 리어뷰 타임어택 5회 | 17 | 14 |
+| Four other chase-view time attack drives / 그 외 리어뷰 타임어택 4회 | 13 | 37 |
 | Four bumper-view time attack drives / 범퍼뷰 타임어택 4회 | 0 | 0 |
-| Akina Snow uphill / 아키나 스노 오르막 | 41 | 97 |
-| Three battles, first 17 s each / 대전 3회, 각 첫 17초 | 29 | 72 |
+| Akagi uphill, night / 아카기 야간 오르막 | 4 | 32 |
+| Akina Snow uphill / 아키나 스노 오르막 | 41 | 113 |
+| Nine rival races, per 1,000 frames / 대전 9회, 1,000프레임당 | 4.2 | 15.4 |
 
 ### v0.8.2 build checksum / 빌드 검증값
 
 `release/TR75RED6.gba` · 32 MiB · SHA-256
 
 ```text
-ff5a4f53f4fb46299eed08aff912cc3993fb3782c220a640579d6de8cdf44e3b
+42a7688e89dcbe1d4184335795f548919480a7c73000665e55f187596e122c9a
 ```
 
 ---

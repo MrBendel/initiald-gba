@@ -16,7 +16,7 @@ never replaces existing files, and does not run the restored ROM. Allow 40 MiB o
 
 The supported 236,940,011-byte image must match the entire expected SHA-256.
 GD SHA-256    9be8db03c0f75415373937545786ac6f6b9d12627f0f0584ff9f2f5cd414cf8e
-ROM SHA-256   ff5a4f53f4fb46299eed08aff912cc3993fb3782c220a640579d6de8cdf44e3b
+ROM SHA-256   42a7688e89dcbe1d4184335795f548919480a7c73000665e55f187596e122c9a
 The 32 MiB build adds roads that climb and fall with each course.
 The night lighting fix and driver plates are included. The title now shows v 0.8.2.
 The suggested filename is InitialD-GBA-Tour-v0.8.2.gba.

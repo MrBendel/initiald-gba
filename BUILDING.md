@@ -76,7 +76,7 @@ Your ROM is **`../tour-r75/release/TR75RED6.gba`**. From the `initiald-gba` dire
 The 32 MiB ROM built from `main` has the following SHA-256 digest.
 
 ```text
-ff5a4f53f4fb46299eed08aff912cc3993fb3782c220a640579d6de8cdf44e3b
+42a7688e89dcbe1d4184335795f548919480a7c73000665e55f187596e122c9a
 ```
 
 To check the driver plate in game, enter a driver name and start a race in chase view. The first three characters should appear on the rear plate.
