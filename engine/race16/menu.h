@@ -218,6 +218,9 @@ static void reset(int quick){
     resetCardRace34();
 #endif
     if(BATTLE)rivalStart();
+    hillPull1=BATTLE&&!vs29.active&&mode19!=LINK_VS29&&hills34>=HILLS_SPEED1;
+    hillRace1=BATTLE;
+    hillLeans1=!BATTLE&&!night&&courseId<16;hillHeld1=hillNod1=0;
     int seconds=startSeconds19[clockLevel19][courseId]+(ROAD_WET?7:0);
     if(BATTLE&&mode19==STREET)
         seconds=legendInitialSeconds[clockLevel19][enemy19]+((cleared19&(1u<<enemy19))?7:0);

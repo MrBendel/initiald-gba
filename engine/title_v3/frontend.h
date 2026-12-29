@@ -724,7 +724,7 @@ static __attribute__((noinline)) int handleMenu(int hit){
         }
         break;
     case UI_DATA:
-        if(hit&(UP|DOWN)){prefPanel34=1;prefRow34=0;prefDraft34=options34;}
+        if(hit&(UP|DOWN)){prefPanel34=1;prefRow34=0;prefDraft34=options34;hillDraft34=hills34;}
         else if((hit&R)&&loopEntry27()){panel27=1;choice27=0;}
         else if(hit&L)openTune22(1);
         else if(accept)page=UI_GEAR;
@@ -837,6 +837,7 @@ static __attribute__((noinline)) int handleMenu(int hit){
 static void openDriverMenu(void){
     recordPage37=recordRow37=0;
     prefPanel34=0;options34=0;music.pick=(int)getPref34(GLOBAL_SONG34);
+    hills34=(u8)getPref34(GLOBAL_HILLS34);
     rainMode=0;setBitmap();soundInit();
 #ifdef TOUR_RED72
     if(dirty72)sync72(0);

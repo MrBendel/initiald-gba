@@ -7,8 +7,10 @@
 // 0x7ffe follows the ten loop27 tails. No 16/32-bit SRAM transactions.
 _Static_assert(LOOP_TAIL27+6*LOOP_COPIES27==1651,"card settings overlap");
 _Static_assert(0x7fe0+3*LOOP_COPIES27==0x7ffe,"tail overlap");
-enum { GLOBAL_SONG34=5 };
-typedef struct {unsigned flags,song,seq;} Save34;
+// The marker byte also holds the hill choice. 0x63 is the original marker and
+// the default choice, so older saves load and older builds read default saves.
+enum { GLOBAL_SONG34=5,GLOBAL_HILLS34=6,MARK34=0x63 };
+typedef struct {unsigned flags,song,seq,hills;} Save34;
 static volatile u8 *addr34(int copy,int i){
     int pos=copy*7+i;
     return DRIVER_SRAM+(pos==13?0x7ffe:0x7df3+pos);
@@ -27,7 +29,8 @@ static unsigned sum34(const u8 *p){
 static int current34(Save34 *s){
     int active=-1;*s=(Save34){0};
     for(int copy=0;copy<2;copy++){
-        if(*addr34(copy,0)!=0x63)continue;
+        unsigned hills=*addr34(copy,0)-(unsigned)MARK34;
+        if(hills>=HILLS_CHOICES1)continue;
         u8 p[7];
         for(int i=1;i<=6;i++)p[i]=*addr34(copy,i);
         if(sum34(p)!=p[6])continue;
@@ -41,21 +44,25 @@ static int current34(Save34 *s){
         }
         if(!valid)continue;
         if(active>=0&&((seq-s->seq-1u)&63u)>=31u)continue;
-        active=copy;*s=(Save34){slot,track,seq};
+        active=copy;*s=(Save34){slot,track,seq,hills};
     }
     return active;
 }
 static unsigned getPref34(int slot){
     Save34 s;current34(&s);
+    if(slot==GLOBAL_HILLS34)return s.hills;
     return slot==GLOBAL_SONG34?s.song:(s.flags>>(slot*6))&63;
 }
 static void putPref34(int slot,unsigned value){
-    if((unsigned)slot>5u || (slot==GLOBAL_SONG34 ? value>13 : (value>63 || (value&3)==3 || (value&12)==12)))return;
+    if((unsigned)slot>6u || (slot==GLOBAL_HILLS34 ? value>=HILLS_CHOICES1 : slot==GLOBAL_SONG34 ? value>13 : (value>63 || (value&3)==3 || (value&12)==12)))return;
     Save34 s;
     int copy=current34(&s)==0;
     if(slot==GLOBAL_SONG34){
         if(value==s.song)return;
         s.song=value;
+    }else if(slot==GLOBAL_HILLS34){
+        if(value==s.hills)return;
+        s.hills=value;
     }else{
         int shift=slot*6;
         if(((s.flags>>shift)&63)==value)return;
@@ -68,7 +75,7 @@ static void putPref34(int slot,unsigned value){
     p[6]=(u8)sum34(p);
     SET_BYTE34(addr34(copy,0),0);
     for(int i=1;i<=6;i++)SET_BYTE34(addr34(copy,i),p[i]);
-    SET_BYTE34(addr34(copy,0),0x63);
+    SET_BYTE34(addr34(copy,0),MARK34+s.hills);
 #ifdef TOUR_RED72
     TOUCH72();
 #endif

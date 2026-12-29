@@ -28,6 +28,11 @@ static int drivingModel20;
 #define VR(n) ((volatile void*)(0x06000000+(n)))
 #define report ((volatile u32*)0x02000000)
 #define FAST __attribute__((section(".iwram"),noinline))
+#if defined(__arm__) && !defined(__thumb__)
+#define HILL_ROM __attribute__((noinline,target("thumb"))) // 16-bit ROM bus
+#else
+#define HILL_ROM __attribute__((noinline))
+#endif
 #define A 1
 #define B 2
 #define SELECT 4
@@ -418,12 +423,16 @@ static void skyPrepare(void){
     }
 }
 static inline int mix(int a,int b){(void)b;return a;}
+#ifndef HILL_RIVAL
+#define HILL_RIVAL 72
+#endif
 #ifndef HILL_LATE
 #define HILL_LATE (courseId>=16?65:80) // scanline after which the panorama waits one frame
 #endif
 enum { HILL_UP=20, HILL_ROWS=96, HILL_NEAR=48, HILL_STEPS=24, HILL_DROP=18 };
 static i16 hillRow[HILL_UP+HILL_ROWS+8]; // Q8 flat row, by display line+HILL_UP
-static int hillTop;
+static int hillTop,hillSink;
+static int hillPitch1(void);
 #include "lamps.h"
 #if defined(DUSK_LAYOUT) && !defined(DUSK_CROWN)
 static int layoutAim;
@@ -748,7 +757,7 @@ static FAST void project(void){
         else{
 
             int dive=(key&B)?-2:(car.wall?-1:0);
-            shake=follow(shake,dive*64,19);
+            shake=follow(shake,dive*64+hillNod1,19);
         }
     }
     // Integrate camera heading in world coordinates before converting to
@@ -779,7 +788,7 @@ static FAST void project(void){
     }
     station43=car.s;
     int row43a=clamp((slope43+2048)>>12,50,59);
-    horizon=frontView?clamp(81+(near43-51)/3+shake/64,75,86):clamp(row43a+23+shake/64,64,82);
+    horizon=frontView?clamp(81+(near43-51)/3+shake/64,75,86):clamp(row43a+23+shake/64-hillPitch1(),64,82);
 #ifdef DUSK_WORLD
     pan=akinaSkyCamera(m,f,cam,frontView);
 #else
@@ -973,7 +982,7 @@ static __attribute__((noinline)) void finishMap(int link){
     // unfinished tiles or postpone the initial image or a camera reset.
     // Bent roads use the same relief in solo play, never twice in a row.
     static u8 held;
-    int late=link==3?72:link==2?91:link?(courseId>=16?89:84):held?160:HILL_LATE;
+    int late=link==3?HILL_RIVAL:link==2?91:link?(courseId>=16?89:84):held?160:HILL_LATE;
     if(pending==0 && LINE>=late && LINE<160){
         ready=0;held=1;
         pan=activePan;
@@ -1333,6 +1342,8 @@ static FAST void place(int type,int meter,int side,int tall,int flip,int rise,in
 #include "snow.h"
 #include "rain.h"
 #include "../wall60/draw.h"
+#include "../hill1/feel.h"
+#include "../hill1/steep.h"
 static FAST void scenery(void){
 #ifdef DUSK_PASS
 #ifdef DUSK_SIGN
@@ -1437,6 +1448,7 @@ static FAST void scenery(void){
 #endif
 #else
     int m=car.s>>12;
+    steepDraw1();
 
     const World *scene=worlds+courseId;
     int start=m<4?0:(m-4)>>3;
@@ -1559,6 +1571,8 @@ static void render(void){
 #endif
         scenery();
         if(ghost31Available())drawGhost31();
+        if(sparkTicks1 || car.wall || (night && (key&B)) || autoBrake)feelDraw1();
+        if(!ROAD_WET && !BATTLE && !vs29.active)leafDraw1();
         if(rainMode)rainDraw();
         else if(courseId<2 && !night)flockDraw();
         if(courseId>=16)snowDraw();
@@ -1608,6 +1622,7 @@ static void loadArt(int menu){
             else dma(flockTiles,VR(0x12800),180*32);
         }
         if(ghost31Available())ghostUpload31();
+        steepLoad1();feelUpload1();
         shownBeam=-1;
         REG(22)=0;
         landscape(-1);navId=-1;

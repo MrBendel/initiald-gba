@@ -41,7 +41,7 @@ static u32 dialTach[48*8] __attribute__((section(".scratch")));
 static u32 dialSpeed[10*8] __attribute__((section(".scratch")));
 static u32 dialGear[6*8] __attribute__((section(".scratch")));
 #endif
-static FAST void dialDecode(u32 *out,const u16 *ids,int count){
+static __attribute__((noinline)) void dialDecode(u32 *out,const u16 *ids,int count){
     while(count--){
         const u32 *p=hudDict[*ids++];
         __asm__ volatile("ldmia %1,{r3-r10}\n stmia %0!,{r3-r10}" : "+r"(out) : "r"(p) : "r3","r4","r5","r6","r7","r8","r9","r10","memory");

@@ -23,10 +23,30 @@ static inline int tilt42(int diff,int reciprocal,int min,int max){
     int x=clamp((int)(((long long)diff*reciprocal+512)>>10),min,max);
     return clamp(x+(int)((((long long)x*x*x)*10923)>>44),min,max);
 }
+// Pitch from a change of grade, Q14 radians, drawn at three times real size.
+// The camera takes about half a second to settle on the new slope.
+enum { HILL_LEAN1=49 };
+static int hillCam1,hillNod1; // nod is in the units of shake, 1/64 pixel
+// Leaning redraws the car, so it moves in coarse steps. Battles, nights and snow
+// have no room in the frame for either the lean or the nod.
+static u8 hillLeans1;
+static int hillHeld1;
+static HILL_ROM int hillLean1(int fresh){
+    const Route *r=route+(car.s>>12);
+    int a=r[0].grade,b=(car.s>>12)<ROAD_END?r[1].grade:a;
+    int p=hillLevel1((((a*4096+(b-a)*(car.s&4095))>>10)*HILL_LEAN1)>>2);
+    if(fresh)hillCam1=p*256;
+    else hillCam1+=(p*256-hillCam1)>>4;
+    int d=p-((hillCam1+128)>>8)+(p>0?p>>4:0); // and keep the nose down on a descent
+    hillNod1=clamp((-d*85)>>8,-128,128);
+    if(mag(d-hillHeld1)>140 || mag(d)<40)hillHeld1=mag(d)<40?0:clamp(d,-450,450);
+    return hillHeld1;
+}
 static __attribute__((noinline)) void follow42(int frontView){
     if(state!=RUN||car.frames<=0){
         if(state==COUNT || state==MENU)ride42.valid=0;
         ride42.p=ride42.r=0;
+        hillNod1=0;
         return;
     }
     if(ride42.valid && ride42.frame==car.frames)return;
@@ -47,7 +67,8 @@ static __attribute__((noinline)) void follow42(int frontView){
         ride42.camP+=((p*256-ride42.camP)*2)/31;
         ride42.camR+=((r*256-ride42.camR)*2)/31;
     }
-    ride42.p=clamp(p-((ride42.camP+128)>>8),-650,650);
+    int hill=!hillLeans1?0:hillLean1(fresh || mag(car.s-ride42.position)>10*4096);
+    ride42.p=clamp(p-((ride42.camP+128)>>8)+(frontView?0:hill),-650,650);
     ride42.r=clamp(r-((ride42.camR+128)>>8),-1100,1100);
     ride42.valid=1;ride42.position=car.s;ride42.frame=car.frames;
 }

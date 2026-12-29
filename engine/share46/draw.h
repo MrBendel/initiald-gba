@@ -137,8 +137,10 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
     // Decode on the next lower-load frame while the player also turns.
     int changed=pose!=prev || ((rival.shown>>18)&31)!=step+8;
     int late=LINE;
-    int tight=line>=58 || (dirty && line>=48 && copyCycles>=365) ||
-              (late>=60 && late<160);
+    // Bending the road takes about six lines before this point.
+    int bent=mode19!=LINK_VS29 && hillMode1(hills34)!=HILLS_OFF1;
+    int tight=line>=(bent?52:58) || (dirty && line>=(bent?43:48) && copyCycles>=365) ||
+              (late>=(bent?54:60) && late<160);
     // At link speed a second physics solver and the serial transaction
     // share this frame. Take a nearby cached view a little earlier.
     int link=mode19==LINK_VS29;
@@ -152,7 +154,7 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
     if(link)tight=(late>=(held46>=2?threshold:44) && late<160) ||
                 (car.frames==1 && pose==prev);
     int hold=(!front||link) && changed && rival.shown>=0 && mag(pose-prev)<=((link && courseId<16)?6:4) &&
-             line<160 && (tight || (line>=54 && held46<3) ||
+             line<160 && (tight || (line>=(bent?49:54) && held46<3) ||
              (dirty && line>=42 && copyCycles>=460 && !held46));
     // A continuous rear pass needs a bounded catch-up step. If a new
     // decode is unsafe, hold only a near neighbor, not a stale flank.
