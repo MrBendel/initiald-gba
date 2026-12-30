@@ -35,28 +35,10 @@ static void uploadBeam(void){
 #endif
 static u32 lighting[2][161];
 static u16 beamWindow[2][161];
-// Rebuild on race start and camera changes with the sky scroll offsets.
-// The cap is one-based, so profile row zero remains a valid light sample.
-static i16 beamRows27[96][3];
-static int firstBeamRow;
+static const i16 (*beamRows27)[3];
+static int lampLine;
 static void prepareLamp27(void){
-    const u8 *profiles=beamDepth[frontView];
-    for(int r=3;r<96;r++){
-#ifdef DUSK_CROWN
-        const Lens *l=lens[r]+(frontView?1:0);
-#else
-        const Lens *l=lens[r]+(frontView?2:0);
-#endif
-        int d=l->tex+(frontView?40:0);
-        int span=(l->scale*19)>>10;
-        beamRows27[r][0]=(unsigned)d<1024u?profiles[d]+1:0;
-        beamRows27[r][1]=span;
-        beamRows27[r][2]=frontView?256:l->fade;
-    }
-    // Lens rows are relative to horizon+1. Both lenses have blank rows
-    // above the first valid sample, leaving time for the priority switch.
-    firstBeamRow=3;
-    while(firstBeamRow<95 && !beamRows27[firstBeamRow][0])firstBeamRow++;
+    beamRows27=beamLookup[frontView];
 }
 // The sky's vertical scroll changes only when skyPrepare rebuilds skyRows.
 // Retain the common prefix in this back buffer. A pan changes just the
@@ -83,10 +65,10 @@ static FAST void scrollSky33(unsigned n){
 #else
         unsigned i=0;
 #endif
-        for(;i<keep;i++)dst[i]=x|((u32)skyRows[i]<<16);
+        for(;i<keep;i++)dst[i]=x|((u32)hillSkyRows[i]<<16);
     }
     for(unsigned y=keep;y<n;y++){
-        dst[y]=x|((u32)skyRows[y]<<16);
+        dst[y]=x|((u32)hillSkyRows[y]<<16);
         if(n!=160)beamWindow[bank][y]=0;
     }
     skyLines33[bank]=n;
@@ -103,20 +85,23 @@ static FAST void headlamps(int cam,int lateral){
     lastBody=body;
     beamPage=dir+129*frontView;
 
-    int skyline=horizon+4;
+    int skyline=horizon+1+hillTop;
+    lampLine=0;
     scrollSky33(skyline);
     for(int y=skyline;y<160;y++){
-        int sc=visualScale[(y)-VERGE_TOP];
-        const i16 *z=beamRows27[y-horizon-1];
+        int r=hillRow[y-horizon-1+HILL_UP]>>8; // flat road row on this line
+        int sc=visualScale[r+horizon+1-VERGE_TOP];
+        const i16 *z=beamRows27[r];
         int cap=z[0];
         int span=z[1];
         int fade=z[2];
         if(!cap){win[y]=0;bg[y]=(u32)((63-y)&255)<<16;continue;}
+        if(!lampLine)lampLine=y;
         int center=120+(((car.x-lateral)*sc+524288)>>20);
         center-=(fade*cam)>>8;
         // The sampled row already includes the oblique rotation of both
         // light lobes in road space. End caps rotate with the car too.
-        int cx=visualX[(y)-VERGE_TOP]>>8;
+        int cx=visualX[r+horizon+1-VERGE_TOP]>>8;
         // If the interval misses the display, left >= right also rejects
         // it before either endpoint reaches the hardware window register.
         int left=cx-span>0?cx-span:0;
@@ -163,7 +148,7 @@ static void lampsOn(void){
     // WIN1 preserves the entire sky. Hide the projector outside WIN0
     // on lower lines, including unlit rows and both screen margins.
     REG(0x44)=160;
-    REG(0x42)=240;REG(0x46)=horizon+firstBeamRow+1;
+    REG(0x42)=240;REG(0x46)=lampLine;
     REG(0x48)=0x1f3f;REG(0x4a)=0x001d;
     REG(0x50)=0x0442; // first target BG1, second target BG2
 #ifdef DISABLE_BEAMS
@@ -178,7 +163,7 @@ static void lampsOn(void){
     lampIRQ.active=1;
     REG(10)=SKY_BG1;
     LAMP_VECTOR=(u32)lightRowIRQ;
-    REG(4)=((horizon+firstBeamRow+1)<<8)|32;
+    REG(4)=(lampLine<<8)|32;
     REG(0x202)=4;REG(0x200)=4;REG(0x208)=1;
     *(volatile u32*)0x04000014=lighting[bank][0];
     REG(0x40)=beamWindow[bank][0];

@@ -4,10 +4,11 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import rom
-from landscape import revision80, codec78
+from landscape import bake, codec78, revision80, shoulder82
 
 
 class TestRevision(unittest.TestCase):
@@ -21,10 +22,53 @@ class TestRevision(unittest.TestCase):
             image[152:157, x:x+3] = 0x7fdd
             image[153:156, x+1] = 0
         changed = revision80.label(image.tobytes())
-        image[152:157, 24:27] = np.array([[0,1,0], [1,1,0], [0,1,0], [0,1,0], [1,1,1]]) * 0x7fdd
+        image[152:157, 24:27] = np.array([[1,1,1], [0,0,1], [1,1,1], [1,0,0], [1,1,1]]) * 0x7fdd
         self.assertEqual(image.tobytes(), changed)
         with self.assertRaises(ValueError):
             revision80.label(changed)
+
+    def test_scenery_manifest(self):
+        rows = {row['symbol']: row for row in rom.manifest('r75.csv')}
+        expected = {'world_actors'} | {f'world_obj{i}' for i in range(18)}
+        self.assertEqual(set(shoulder82.LINKED), expected)
+        self.assertEqual(len(shoulder82.SOURCES), 20)
+        for name, digest in shoulder82.LINKED.items():
+            row = rows[name]
+            key = row['path'].removeprefix('build/')
+            self.assertEqual(shoulder82.SOURCES[key], row['sha256'])
+            self.assertEqual(revision80.LINKED[name], digest)
+            self.assertNotEqual(digest, row['sha256'])
+
+    def test_scenery_invalid_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'build' / next(iter(shoulder82.SOURCES))
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b'invalid')
+            with self.assertRaisesRegex(ValueError, 'cache mismatch'):
+                shoulder82.read_sections(Path(tmp))
+            self.assertEqual(path.read_bytes(), b'invalid')
+
+    def test_scenery_marker_count(self):
+        row = shoulder82.ROW.pack(0, 0, 0, 0, shoulder82.GROUND)
+        blobs = [b'art', row * 4562] + [b''] * 17
+        with patch.object(shoulder82, 'generate', return_value=blobs):
+            data = shoulder82.read_sections(None)
+            self.assertEqual(data['world_actors'], b'art')
+            self.assertEqual(data['world_obj0'], blobs[1])
+            blobs[1] += row
+            with self.assertRaisesRegex(ValueError, 'verge contacts'):
+                shoulder82.read_sections(None)
+
+    def test_projection_tables_are_link_outputs(self):
+        for header in ('hill1/optics.h', 'race16/optics.h'):
+            self.assertFalse((rom.ENGINE / header).exists())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ('build/tour/lens.dat', 'build/race16/beamDepth.dat'):
+                (root / name).parent.mkdir(parents=True)
+                (root / name).write_bytes(b'')
+            with self.assertRaisesRegex(ValueError, 'table length'):
+                bake.generate(root)
 
     def test_tiles(self):
         data = np.random.default_rng(81).integers(0, 16, (128, 8, 8), dtype=np.uint8)

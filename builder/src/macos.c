@@ -121,11 +121,11 @@ static int gui(const char *dir, const char *package) {
 
 int main(int argc, char **argv) {
     if (argc==2 && !strcmp(argv[1],"--version")) {
-        printf("Initial D GBA Tour ROM Builder %s\nROM %s\n",BUILDER_VERSION,ROM_VERSION);
+        printf("Initial D GBA ROM Builder %s\nROM %s\n",BUILDER_VERSION,ROM_VERSION);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"--help")) {
-        printf("Initial D GBA Tour ROM Builder %s\n"
+        printf("Initial D GBA ROM Builder %s\n"
                "On macOS, open the app to choose files.\n"
                "Usage: builder --build /path/gds-0033.chd /path/new-output.gba\n"
                "Restores %s offline. Existing files are never replaced.\n",

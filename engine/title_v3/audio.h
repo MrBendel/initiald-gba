@@ -191,6 +191,36 @@ static inline void readScore31(i16 *mix,u32 *bytes,unsigned index,int count){
 #endif
 }
 #include "../clear25/mix.h"
+#if defined(__arm__) && !defined(__thumb__)
+// Four Q14 sample steps per branch. The same wrap and Q8 rounding
+// apply separately to each sample, including steps across the loop seam.
+_Static_assert(AUDIO_N==264,"T3 sample loop length");
+static FAST __attribute__((naked)) unsigned addLoop(i16 *out,const pcm8 *src,unsigned end,unsigned pos,unsigned step,int gain){
+    __asm__ volatile(
+       "push {r4-r9}\n"
+       "ldr r4,[sp,#24]\n"
+       "ldr r5,[sp,#28]\n"
+       "add r6,r0,#528\n"
+       "mov r9,#128\n"
+       "1:\n"
+       ".rept 4\n"
+       "add r7,r1,r3,lsr #14\n"
+       "ldrsb r7,[r7]\n"
+       "ldrh r8,[r0]\n"
+       "mla r12,r5,r7,r9\n"
+       "add r3,r3,r4\n"
+       "cmp r3,r2\n"
+       "subhs r3,r3,r2\n"
+       "add r8,r8,r12,asr #8\n"
+       "strh r8,[r0],#2\n"
+       ".endr\n"
+       "cmp r0,r6\n"
+       "bne 1b\n"
+       "mov r0,r3\n"
+       "pop {r4-r9}\n"
+       "bx lr\n");
+}
+#else
 static FAST unsigned addLoop(i16 *out,const pcm8 *src,unsigned end,unsigned pos,unsigned step,int gain){
     for(int i=0;i<AUDIO_N;i++){
         out[i]+=(src[pos>>14]*gain+128)>>8;
@@ -199,6 +229,7 @@ static FAST unsigned addLoop(i16 *out,const pcm8 *src,unsigned end,unsigned pos,
     }
     return pos;
 }
+#endif
 #ifdef TOUR22
 #include "../boost23/mix.h"
 #endif
@@ -206,9 +237,30 @@ static FAST void addEffect(i16 *out,const pcm8 *src,int n){
     for(int i=0;i<n;i++)out[i]+=src[i];
 }
 #include "../audio27/mix.h"
+#if defined(__arm__) && !defined(__thumb__)
+// A signed byte survives sign extension exactly when it fits.
+// Otherwise use 127 XOR the high sign bits, giving -128 or 127.
+static FAST __attribute__((naked)) void exportBlock(pcm8 *dst,const i16 *src){
+    __asm__ volatile(
+        "add r2,r0,#264\n"
+        "1:\n"
+        ".rept 4\n"
+        "ldrsh r3,[r1],#2\n"
+        "mov r12,r3,lsl #24\n"
+        "cmp r3,r12,asr #24\n"
+        "movne r3,r3,asr #31\n"
+        "eorne r3,r3,#127\n"
+        "strb r3,[r0],#1\n"
+        ".endr\n"
+        "cmp r0,r2\n"
+        "bne 1b\n"
+        "bx lr\n");
+}
+#else
 static FAST void exportBlock(pcm8 *dst,const i16 *src){
     for(int i=0;i<AUDIO_N;i++)dst[i]=(pcm8)clamp(src[i],-128,127);
 }
+#endif
 static __attribute__((noinline)) void clearBlock(i16 *data){
     for(int i=0;i<AUDIO_N;i++)data[i]=0;
 }

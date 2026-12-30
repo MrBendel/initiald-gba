@@ -121,6 +121,7 @@ static __attribute__((noinline)) void prepare46(int model,int pose,int hold){
 #include "../common51/view.h"
 #include "../common51/turn80.h"
 #include "../level56/straight.h"
+static int yieldedT2;
 static __attribute__((noinline)) void drawShared46(int k,int heading,int width,int height,
                                                      int ray,int front,int id,int pivot){
     int distance=rival.s-car.s;
@@ -130,15 +131,17 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
     int pose=chooseView51(k,heading,ray,front,id,&depth);
     // On busy frames hold a nearby image. Only the source pose and
     // steering pixels may wait. Wheel phases and placement stay live.
-    static int held46;
+
     int prev=rival.shown&63;
     int line=LINE;
     int step=steer51();
     // Decode on the next lower-load frame while the player also turns.
     int changed=pose!=prev || ((rival.shown>>18)&31)!=step+8;
     int late=LINE;
-    int tight=line>=58 || (dirty && line>=48 && copyCycles>=365) ||
-              (late>=60 && late<160);
+    // Bending the road takes about six lines before this point.
+    int bent=mode19!=LINK_VS29 && hillMode1(hills34)!=HILLS_OFF1;
+    int tight=line>=(bent?52:58) || (dirty && line>=(bent?43:48) && copyCycles>=365) ||
+              (late>=(bent?54:60) && late<160);
     // At link speed a second physics solver and the serial transaction
     // share this frame. Take a nearby cached view a little earlier.
     int link=mode19==LINK_VS29;
@@ -152,7 +155,7 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
     if(link)tight=(late>=(held46>=2?threshold:44) && late<160) ||
                 (car.frames==1 && pose==prev);
     int hold=(!front||link) && changed && rival.shown>=0 && mag(pose-prev)<=((link && courseId<16)?6:4) &&
-             line<160 && (tight || (line>=54 && held46<3) ||
+             line<160 && (tight || (line>=(bent?49:54) && held46<3) ||
              (dirty && line>=42 && copyCycles>=460 && !held46));
     // A continuous rear pass needs a bounded catch-up step. If a new
     // decode is unsafe, hold only a near neighbor, not a stale flank.
@@ -160,12 +163,15 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
         if(!dt)pose=prev;
         else{
             int diff=mag(pose-prev);
-            hold=hold && (diff==0 || (diff==1 && !held46) ||
-                         (late>=88 && late<160 && diff<=2 && !held46));
+            // Reuse a nearby pose for a short interval when both car decoders
+            // would compete. Keep axle animation, aim, light state and depth live.
+            int crowded=late>=72 && late<160;
+            hold=hold && (diff==0 || (!yieldedT2 && ( (!held46 && diff==1 && late>=65) ||
+                    (crowded && diff<=4 && held46<5))));
             pose=track80(prev,pose);
         }
     }
-    held46=hold?held46+1:0;
+    held46=hold && (link || pose!=prev)?held46+1:0;
     if(hold)pose=prev;
     int model=rivalModel54();
     const Layout46 *image=&layout46[model][pose];
@@ -259,6 +265,7 @@ static __attribute__((noinline)) void drawShared46(int k,int heading,int width,i
         yPos+=rnd((target-yPos)*flank,8);
     }
     yPos+=motion71;
+    yPos-=hillCar(cameraSample44[12]-horizon*256);
     int mx=(on.x+128)>>8,my=(yPos+128)>>8;
     int cx=mx+rnd((image->x0+image->x1+1-center*2)*z,9);
     int cy=my+rnd((image->y0+image->y1+1-level*2)*z,9);

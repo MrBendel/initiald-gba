@@ -9,6 +9,7 @@ import struct
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from .codec78 import compress, decompress
+from . import shoulder82
 
 
 def _word(data, pair, index):
@@ -177,16 +178,16 @@ def terrain(data, mountain):
 
 
 def label(data):
-    """Stamp the patch digit on the cached 0.8.0 BGR555 footer."""
+    """Stamp 0.8.2 on the cached 0.8.0 BGR555 footer."""
     image = np.frombuffer(data, '<u2').reshape(160, 240).copy()
     glyph = image[152:157, 24:27]
     if not np.array_equal(glyph, image[152:157, 12:15]):
         raise ValueError("Unexpected title digit")
     ink = glyph[0, 0]
     glyph[:] = 0
-    glyph[:, 1] = ink
-    glyph[1, 0] = ink
-    glyph[4, :] = ink
+    glyph[::2, :] = ink
+    glyph[1, 2] = ink
+    glyph[3, 0] = ink
     return image.tobytes()
 
 
@@ -198,22 +199,24 @@ TRANSFORMS = {
 
 
 def finish(work, rows):
+    scenery = shoulder82.read_sections(work)
     for row in rows:
         symbol = row['symbol']
-        if symbol not in TRANSFORMS:
+        if symbol not in TRANSFORMS and symbol not in scenery:
             continue
         path = work / row['path']
         raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != row['sha256']:
             raise ValueError('Unverified data for ' + symbol)
-        body = TRANSFORMS[symbol](raw)
+        body = scenery[symbol] if symbol in scenery else TRANSFORMS[symbol](raw)
         if len(body) != len(raw) or hashlib.sha256(body).hexdigest() != LINKED[symbol]:
             raise ValueError('Unexpected conversion result for ' + symbol)
         path.write_bytes(body)
 
 
 LINKED = {
-    "titleV3Frame": "1f5c51cb429c98e15128908def2d5e6a4f24d49f69ac601744a92f19a55e3112",
+    **shoulder82.LINKED,
+    "titleV3Frame": "149baa0aea470a5689728c7f7cadb0390a4ed5082756ebad88bebc5632fa2b88",
     "tourRoads": "289950f8e92c4ca96709524c187a0b9439ee2a5a412ec2b92ebb771637829c20",
     "world_back": "db35bb7df18dce33544a7d573a4b0afb14085b1093bf011dd4ddc6c027dc8fa7"
 }

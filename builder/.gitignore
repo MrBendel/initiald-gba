@@ -4,6 +4,7 @@ __pycache__/
 .zig-cache/
 *.chd
 *.tour
+*.idpkg
 *.gba
 *.sav
 *.exe

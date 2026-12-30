@@ -41,11 +41,11 @@ static void hud(void){
     int count=stage?0:sector;
     int layout=state!=RUN||debug?0:tick<60?1:
         gateClock.life?2:3;
-    // Leaving GO in a link race changes just its 12x4 map rectangle.
+    // Leaving GO in a race changes just its 12x4 map rectangle.
     // It never overlaps v3Draw's instruments, and layout 3 has no sector
     // banner. Keep mapDirty set for the usual VBlank transfer. A complete
     // rebuild here could miss a serial slot when both cars change pose.
-    if(layout==3 && cached==1 && mode19==LINK_VS29){
+    if(layout==3 && cached==1){
         for(int y=8;y<12;y++)
             for(int x=9;x<21;x++)map[32*y+x]=128;
         nextSignal=-1;
@@ -218,6 +218,9 @@ static void reset(int quick){
     resetCardRace34();
 #endif
     if(BATTLE)rivalStart();
+    hillPull1=BATTLE&&!vs29.active&&mode19!=LINK_VS29&&hills34>=HILLS_SPEED1;
+    hillRace1=BATTLE;
+    hillLeans1=!BATTLE&&!night&&courseId<16;hillHeld1=hillNod1=0;
     int seconds=startSeconds19[clockLevel19][courseId]+(ROAD_WET?7:0);
     if(BATTLE&&mode19==STREET)
         seconds=legendInitialSeconds[clockLevel19][enemy19]+((cleared19&(1u<<enemy19))?7:0);
@@ -263,7 +266,7 @@ static void step(void){
     // Native 0683C0 runs after 067D00. A valid chord consumes View (4).
     // A standalone View changes the camera on its third tick or short release.
     if(cabinet34&&(view34==3||(!view34&&held-1u<2u))){
-        frontView^=1;pending=-1;skyPrepare();
+        switchLensT2();
         if(!event)event=6;
     }
 }
@@ -272,7 +275,7 @@ static void stepCore35(int cabinet34){
     int hit=key&~prev;
     prev=key;
     ++tick;
-    if(!cabinet34&&(hit&SELECT)&&state!=RESULT){frontView^=1;pending=-1;skyPrepare();event=6;}
+    if(!cabinet34&&(hit&SELECT)&&state!=RESULT){switchLensT2();event=6;}
     if(state==MENU){
         if(hit&B){night^=1;event=6;}
         if(hit&RIGHT){stage=stage==4?0:stage+1;event=6;}

@@ -1,8 +1,8 @@
-Initial D GBA Tour 0.8.1 | Bangoo
-ROM 빌더 • 선곡 저장과 대전 화면 개선
+Initial D GBA 0.8.2 | Bangoo
+ROM 생성기 • 도로 고저와 경사에 따른 속도 변화
 
 ZIP을 모두 푼 뒤 운영체제에 맞는 파일을 실행합니다.
-Windows 10/11 x64    Windows/InitialDRomBuilder-0.8.1.exe
+Windows 10/11 x64    Windows/InitialDRomBuilder-0.8.2.exe
 macOS 12 이상         macOS/Initial D GBA ROM Builder.app (Apple Silicon 및 Intel)
 
 1. 원본 gds-0033.chd를 선택하세요. Windows에서는 Browse를 누릅니다.
@@ -11,16 +11,19 @@ macOS 12 이상         macOS/Initial D GBA ROM Builder.app (Apple Silicon 및 I
 
 이 앱은 원본 GD 이미지를 로컬에서 확인한 다음 내장된 암호화 이식판을 복원합니다.
 별도 패키지를 고를 필요가 없습니다. macOS에서는 .app 전체를 함께 유지하세요.
-GD에서 게임 자료를 추출하거나 소스를 다시 컴파일하는 도구가 아닙니다.
 원본이나 기존 저장 파일을 덮어쓰지 않습니다. 통신, 설치, 생성 ROM 실행 기능이 없습니다.
 
 입력 파일은 236,940,011바이트이며 전체 SHA-256도 일치해야 합니다.
 입력 SHA-256   9be8db03c0f75415373937545786ac6f6b9d12627f0f0584ff9f2f5cd414cf8e
-출력 SHA-256   6c4ffff4389235f642503decfe071fe5282f52ab7cc302542652cbca62c8493f
+출력 SHA-256   00a2436b5bc1c92d5198d5607ff47d531d2b0a7d6e43f515174f4dcd3cfdcb9b
 
-32 MiB ROM에 메뉴 시간 제한 제거, 선곡 확정 시 저장과 대전 화면 개선을 적용했습니다.
-야간 헤드라이트와 드라이버 번호판은 유지되며 타이틀에는 v 0.8.1이 표시됩니다.
-기본 파일 이름은 InitialD-GBA-Tour-v0.8.1.gba입니다.
+0.8.2에서는 도로의 고저와 갓길 나무의 위치를 조정하고 대전 중 시점 전환을 개선했습니다.
+새 카드의 기본 설정은 HILLS NORMAL과 HILL SPEED ON입니다. 기존 카드는 설정을 유지합니다.
+기존 카드에 설정 기록이 없으면 HILL SPEED는 OFF로 시작합니다.
+CARD OPTIONS에서 HILL SPEED를 바꾸고 A로 저장하세요. B는 취소입니다.
+경사에 따른 속도 변화는 오프라인 대전에 적용됩니다. 타임어택과 통신 대전의 속도는 그대로입니다.
+출력 파일 크기는 32 MiB입니다.
+기본 파일 이름은 InitialD-GBA-v0.8.2.gba입니다.
 전원을 켜서 새 ROM을 시작하세요. 이전 빌드의 에뮬레이터 상태 저장은 불러오지 마세요.
 기존 세이브를 백업하고 플래시 카트리지의 저장 형식은 Flash 128 KiB로 지정하세요.
 저장에 실패하면 쓰기 가능한 로컬 폴더를 선택하고 여유 공간을 40 MiB 이상 확보하세요.

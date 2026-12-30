@@ -172,7 +172,7 @@ static __attribute__((noinline)) void railEnd64(void){
             dst[0]=ink[0];
             if(span>8)dst[8]=ink[8];
             Obj *o=&obj[items++];
-            o->a=(horizon+gaps[j][0])|(span>8?0x4000:0);
+            o->a=(horizon+gaps[j][0]-hillShift((gaps[j][0]-1)*256))|(span>8?0x4000:0);
             o->b=side?x:0;
             o->c=RAIL_TILE|0xd400;
             railCount=1;
@@ -191,8 +191,10 @@ static FAST void rail(void){
         int width=side>0?last->r:last->l;
         int slope=visualX[159]-visualX[158]+side*(((visualScale[159]-visualScale[158])*width)>>12);
         int origin=trace[95]-159*slope;
-        for(int r=4;r+horizon<160;r+=8){
-            int first=horizon+((bottom*r+128)>>8);
+        // r counts display lines here. hillRow gives the flat row on each.
+        for(int r=hillTop+1;r+horizon<160;r+=8){
+            const i16 *flat=hillRow+HILL_UP-1+r;
+            int first=horizon+((bottom*((flat[0]>>4)+16)+2048)>>12);
             if(first>=159){
                 if(!(railSides[95]&(8<<shift)))break;
                 int v=origin+first*slope+128;
@@ -203,12 +205,12 @@ static FAST void rail(void){
             struct Band {int a,b;unsigned material;} p[8];
             _Static_assert(sizeof(struct Band)==12,"rail row layout");
             int lo=240,hi=0;
-            int aq=horizon*256+bottom*r+128;
-            int bq=horizon*256+top*r+128;
-            for(int j=0;j<8;j++,aq+=bottom,bq+=top){
-                int at=aq>>8,bt=bq>>8;
+            for(int j=0;j<8;j++){
+                if(horizon+r+j>=160){p[j].a=32<<15;continue;}
+                int q=(flat[j]>>4)+16; // flat rows start at horizon+1
+                int at=horizon+((bottom*q+2048)>>12),bt=horizon+((top*q+2048)>>12);
                 unsigned style=railSides[(at<160?at:159)-64]>>shift;
-                if(horizon+r+j>=160 || !(style&8)){p[j].a=32<<15;continue;}
+                if(!(style&8)){p[j].a=32<<15;continue;}
                 int x=((at<160?trace[at-64]:origin+at*slope)+128)>>8;
                 int z=((bt<160?trace[bt-64]:origin+bt*slope)+128)>>8;
                 if(z<x){int temp=x;x=z;z=temp;}

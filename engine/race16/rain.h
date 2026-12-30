@@ -26,12 +26,14 @@ static const u16 rainFar40[32]={
     2044,2040,2036,2032,2028,2024,2020,2016,2013,2009,2005,2001,1997,1993,1990,1986,
     1982,1978,1975,1971,1967,1964,1960,1956,1953,1949,1945,1942,1938,1935,1931,1928
 };
+#include "wet_verge.h"
 static void rainLoad(void){
     const u16 *p=rainPal[(courseId&~1u)+night];
     dma(p,(void*)0x05000000,192);
     dma(p+96,(void*)0x050000c0,224);
     dma(p+208,(void*)0x05000260,416);
     dma(rainTiles+112*32,VR(0x12800),16*32);
+    wetVerge6(p);
     for(int i=0;i<12;++i)rainSlot40[i]=127;
 }
 static void rainStep(void){

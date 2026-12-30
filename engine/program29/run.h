@@ -15,7 +15,7 @@ static int syncClock29(unsigned i){
 }
 static __attribute__((noinline)) void linkDrive29(void){
     int hit=key&~prev;prev=key;event=0;gateClock.refillCue=0;
-    if(hit&SELECT){frontView^=1;pending=-1;skyPrepare();event=6;}
+    if(hit&SELECT){switchLensT2();event=6;}
     if(rainMode)rainStep();else flockAdvance();
     if(courseId>=16 && ++snowTick==36000)snowTick=0;
     unsigned phase=vsStart29(vs29.serial);

@@ -33,7 +33,7 @@ static GroundPoint31 groundPoint31(int gap,int lateral){
     row-=VERGE_TOP;
     int u=visualX[row]+(((visualX[row+1]-visualX[row])*f)>>8);
     int sc=visualScale[row]+(((visualScale[row+1]-visualScale[row])*f)>>8);
-    return (GroundPoint31){u+((lateral*sc)>>12),y,sc};
+    return (GroundPoint31){u+((lateral*sc)>>12),y-hillCar(y-(horizon+1)*256),sc};
 }
 static __attribute__((noinline)) void drawGhost31(void){
     if(ghostHidden31||items>=128||!car.frames||(state!=RUN&&state!=PAUSE))return;

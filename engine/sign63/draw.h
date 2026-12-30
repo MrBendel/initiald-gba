@@ -21,7 +21,7 @@ static __attribute__((noinline)) void emitBoard63(int record,int d){
     int x=(cx+((s->side*sx)>>8)+128)>>8;
     if((unsigned)(x+8)>=256)return;
     int sy=frontView?sx:((sx*228+128)>>8);
-    int baseQ8=((horizon+1)<<8)+d;
+    int baseQ8=((horizon+1-hillShift(d))<<8)+d;
     int foot=(baseQ8+128)>>8;
     int roof=(baseQ8+128-((first->top*sy)>>6))>>8;
     // Cull in continuous projection space. Rounding the two endpoints

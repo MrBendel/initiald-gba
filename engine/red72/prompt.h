@@ -16,8 +16,7 @@ static __attribute__((noinline)) void sync72(int boot){
     if(offline72||(!boot&&!dirty72))return;
     if(boot && red72io(0))return;
     u16 screenMode=DISPLAY,blend=REG(0x50),bg=REG(0xc);
-    u16 wh=REG(0x40),wv=REG(0x44),wi=REG(0x48),wo=REG(0x4a);
-    u16 coeff[4];for(int i=0;i<4;i++)coeff[i]=REG(0x20+2*i);
+    u16 wi=REG(0x48),wo=REG(0x4a);
     if(!boot)videoBlank();
     u16 ctl=REG(0x102);REG(0x102)=0;
     volatile u16 *v=(volatile u16*)VR(148*480);
@@ -55,8 +54,10 @@ static __attribute__((noinline)) void sync72(int boot){
     for(int j=0;j<240*12;j++)v[j]=strip72[j];
     if(screenMode!=0x403){
         REG(0xc)=bg;
-        for(int i=0;i<4;i++)REG(0x20+2*i)=coeff[i];
-        REG(0x40)=wh;REG(0x44)=wv;REG(0x48)=wi;REG(0x4a)=wo;
+        // BG2 affine and WIN0 bounds are write-only. Keep the identity
+        // transform and zero origin set above for a direct course card.
+        // Race raster DMA and the lamp pass own their next window setup.
+        REG(0x40)=REG(0x44)=0;REG(0x48)=wi;REG(0x4a)=wo;
     }
     REG(0x50)=blend;DISPLAY=screenMode;REG(0x102)=ctl;
 }

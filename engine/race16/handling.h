@@ -54,7 +54,19 @@ static int autoGear(int v){
  int g=0;while(g<4 && v*256>=shiftAt[g])g++;return g;
 }
 #endif
+// Optional half-strength gravity along the road for rival races. grade is
+// 1/1000, positive downhill. 20/256 of it is half of 9.8 m/s2 in Q8 km/h.
+static u8 hillPull1;
+static int hillRest1;
+static int hillTug1(int s,int v){
+ if(!hillPull1 || v<30*256)return 0;
+ hillRest1+=route[clamp(s>>12,0,ROAD_END)].grade*20;
+ int step=hillRest1>>8;
+ hillRest1&=255;
+ return step;
+}
 static void resetCar(void){
+ hillRest1=0;
  unsigned char *p=(unsigned char*)&car;
  for(unsigned i=0;i<sizeof(car);i++)p[i]=0;
  car.v=ROLLING_KMH*256;car.rpm=1100;car.slowest=200*256;car.x=-4096;car.seed=12345;
@@ -106,7 +118,7 @@ static int updateCar(unsigned keys,int curve){
  int drive=engine(keys,refU);
 
 
-    car.v=clamp(car.v+drive,0,LIMIT_KMH*256);
+    car.v=clamp(car.v+drive+hillTug1(car.s,car.v),0,LIMIT_KMH*256);
     int last=car.oldV;
     translate(curve);
     int prev=last*2/27;

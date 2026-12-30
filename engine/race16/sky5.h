@@ -6,6 +6,7 @@ typedef struct {const u16 *first;const Landmark *list;const u8 *profile;} World;
 // Heights use the BG1 texture coordinate, including endpoints 0 and 64.
 static u8 crest[32],stone[32],support[32],wall58[32];
 static int pending,activePan,samplePan,ready;
+static int freshLensT2;
 static u16 vistaMap[2][256];
 extern const u8 ridgeMap[];
 static u8 ridgeTiles[512] __attribute__((aligned(4)));
@@ -357,7 +358,8 @@ static FAST void terrainMap(int station,int cam,int link){
     // previous heights can be read in place by sweeping towards the shift.
     // Rebuild from the source at race start, restart and camera change.
     int shift=((32+(samplePan>>3)-(activePan>>3))&63)-32;
-    int follow=stage==0 && (unsigned)(shift+2)<=4;
+    int follow=stage==0 && !freshLensT2 && (unsigned)(shift+2)<=4;
+    freshLensT2=0;
     int dir=shift<0?-1:1;
     int bias=cam-(pan&7)+4;
     changes=0;
@@ -405,8 +407,10 @@ static FAST void terrainMap(int station,int cam,int link){
     if(stage<=0)split=copyCycles>600+dialTicks?8:10;
     int startCol=stage==1?split:0;
     int endCol=stage==0?split:31;
-    if(link && stage>=0){
-        int left=(link==3?84:link==2?106:99)-(int)LINE;
+    if(stage>=0){
+        int endLine=link==3?94:link==2?106:link?99:(timedMode==2 && courseId<16?108:courseId>=16?88:night?90:95);
+        int scanline=LINE;
+        int left=endLine-(scanline>=160?scanline-228:scanline);
         int columns=left>0?left*3/4:0;
         if(endCol>startCol+columns)endCol=startCol+columns;
         split=endCol;

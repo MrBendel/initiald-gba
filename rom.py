@@ -1,4 +1,4 @@
-"""ARM7TDMI build for Tour v0.8.1 (R80 integration). Every private include and binary is checked."""
+"""ARM7TDMI build for Tour v0.8.2. Every private include and binary is checked."""
 from pathlib import Path
 import csv
 import hashlib
@@ -14,7 +14,7 @@ ENGINE = HERE / 'engine'
 BASE = 0x08000000
 SIZE = 32 << 20
 TARGET = 'TR75RED6.gba'
-REFERENCE = '6c4ffff4389235f642503decfe071fe5282f52ab7cc302542652cbca62c8493f'
+REFERENCE = '00a2436b5bc1c92d5198d5607ff47d531d2b0a7d6e43f515174f4dcd3cfdcb9b'
 ZIG_VERSION = '0.15.2'
 
 
@@ -138,6 +138,8 @@ def stage(data, work):
         require(not to.exists(), 'Generated include collision: ' + str(rel))
         to.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(p, to)
+    from landscape.bake import generate as generate_optics
+    generate_optics(work)
     (work/'build/link.s').write_text(assemble(resources))
 
 

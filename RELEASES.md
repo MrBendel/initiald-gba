@@ -1,4 +1,55 @@
-# Initial D GBA Tour v0.8.1
+# Initial D GBA v0.8.2
+
+[한국어](#v082-한국어) · [Build guide](BUILDING.md) · [빌드 안내](BUILDING.ko.md)
+
+## v0.8.2 English
+
+### Hills and the downhill camera
+
+- The road now follows each course’s grades. The chase camera lifts and tilts forward on descents so you can see the next bend. Look for steep grade signs, brake glow and sparks when you brush the rail. Thanks to [@tbui0801](https://github.com/tbui0801) for [#9](https://github.com/bangooh/initiald-gba/pull/9).
+- In **Saved Data → Card Options**, set **HILLS** to **NORMAL**, **OFF** or **STRONG**. **HILL SPEED** controls how slopes affect both cars in offline rival races. Time Attack and Link Battle keep their usual speed rules.
+- New cards start at **NORMAL / ON**. Existing cards retain their settings. Check **HILL SPEED** if you are upgrading. Press **A** to save or **B** to cancel.
+
+### Roadside scenery, loading and frame pacing
+
+- Restored trunk details and ground contact for 4,562 roadside placements across the nine courses. Trees behind a crest now use the visible road depth. This fixes the pair of trees poking through the asphalt during the Usui night battle.
+- Fixed the loading graphics when starting another battle after a win. Reworked road projection, rival graphics transfers and audio mixing to reduce repeated frames during steering and camera changes. [#6](https://github.com/bangooh/initiald-gba/issues/6)
+- Back up your 128 KiB Flash save and start from power-on. Avoid restoring a save state from an older build.
+
+## v0.8.2 한국어
+
+### 도로 고저와 내리막 시야
+
+- 각 코스의 경사에 맞춰 도로가 오르내립니다. 내리막에서는 리어뷰 카메라가 높아지고 앞쪽을 내려다봐 다음 코너를 더 일찍 볼 수 있습니다. 급경사 표지판과 브레이크등 효과, 가드레일 접촉 불꽃도 추가했습니다. [#9](https://github.com/bangooh/initiald-gba/pull/9)를 제안하고 구현한 [@tbui0801](https://github.com/tbui0801) 님께 감사드립니다.
+- **Saved Data → Card Options**에서 **HILLS**를 **NORMAL / OFF / STRONG**으로 설정합니다. **HILL SPEED**를 켜면 오프라인 대전에서 두 차량의 속도가 경사에 따라 달라집니다. 타임어택과 통신 대전의 속도 계산은 그대로입니다.
+- 새 카드는 **NORMAL / ON**으로 시작합니다. 기존 카드는 설정을 유지하므로 업데이트 후 **HILL SPEED**를 확인하세요. **A**로 저장하고 **B**로 취소합니다.
+
+### 갓길 나무와 연속 대전
+
+- 9개 코스의 나무 밑동을 복원하고 갓길 식생 4,562곳의 접지를 바로잡았습니다. 능선 뒤의 나무를 앞쪽 도로가 가리도록 수정해 우스이 야간 분타전에서 나무 두 그루가 아스팔트 위로 보이던 문제를 해결했습니다.
+- 승리 후 다음 대전으로 넘어갈 때 로딩 화면이 깨지는 문제를 수정했습니다. 도로 투영표를 미리 계산하고 상대차 그래픽 전송과 오디오 처리를 조정해 조향과 시점 전환 중 화면 반복을 줄였습니다. [#6](https://github.com/bangooh/initiald-gba/issues/6)
+- 업데이트 전 128 KiB 플래시 세이브를 백업하세요. 이전 버전의 에뮬레이터 상태 저장을 불러오지 말고 전원을 켠 상태부터 시작하세요.
+
+### v0.8.2 verification / 검증
+
+| mGBA 0.10.5 | Result / 결과 |
+| --- | --- |
+| Time Attack · 9 courses × 2 directions × 2 views | 439,036 frames · 0 missed · 0 repeated |
+| Myogi · back-to-back wins | 2 wins · 306 loading frames checked · saves verified |
+| Usui night · 1,248 input sequences per setting | HILL SPEED ON and OFF · 67,392 frames each · 0 missed frames, repeats or audio underruns |
+| Card settings | 24 independent boots |
+
+These are emulator results. Physical GBA and flash cartridge tests are pending. 실기와 플래시 카트는 이번 검증 범위에 포함되지 않습니다.
+
+**ROM SHA-256** · 32 MiB
+
+```text
+00a2436b5bc1c92d5198d5607ff47d531d2b0a7d6e43f515174f4dcd3cfdcb9b
+```
+
+---
+
+# Initial D GBA v0.8.1
 
 [한국어](#v081-한국어) · [Build guide](BUILDING.md) · [빌드 안내](BUILDING.ko.md) · [Changes since v0.8.0](https://github.com/bangooh/initiald-gba/compare/v0.8.0...v0.8.1)
 

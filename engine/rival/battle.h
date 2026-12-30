@@ -8,6 +8,7 @@
 #include "../duel22/motion.h"
 #include "../duel23/contact23.h"
 enum { FREE_DRIVE, LIMIT_DRIVE, DUEL };
+_Static_assert(DUEL==2,"map budget mode");
 #define BATTLE (timedMode==DUEL)
 static int level18=1;
 static const char *const class18[]={"EASY","NORMAL","HARD"};
@@ -22,6 +23,15 @@ static struct {
 #include "../motion41/motion.h"
 #include "../coach43/ride.h"
 #endif
+// The rival follows a speed table, so give it the same push from a slope as a
+// separate offset in Q8 km/h. It decays about as the player's drag does.
+static int hillRival1;
+static int hillDrift1(void){
+    if(!hillPull1 || rival.v<30*256 || autoBrake)return 0;
+    int push=route[clamp(rival.s>>12,0,ROAD_END)].grade*20;
+    hillRival1=clamp(hillRival1+push-hillRival1/256,-8*65536,8*65536); // Q16
+    return hillRival1/256;
+}
 static void rivalStart(void){
 #ifdef ORIGINAL_CAMERA39
     motion41.front=motion41.rear=0;
@@ -35,6 +45,7 @@ static void rivalStart(void){
     rival.following=0;rival.preLead=0;rival.clockShown=-1;rival.brakeAge=0;
     rival.speedRemainder=rival.stationRemainder=rival.goalGap=0;
     rival.lightAge=(mode19==STREET&&enemy19==29);
+    hillRival1=0;
     rival.lamps=mode19==QUICK?0:2*(mode19==CHALLENGE||legends[enemy19].night);
 }
 // 159920 checks the previous published poses before the player's step.
@@ -93,7 +104,7 @@ static __attribute__((noinline)) int rivalTick(int playerOld){
         else if(rival.v>105*256)accel=clamp(accel,-256,73);
         else if(rival.v>70*256)accel=clamp(accel,-256,145);
         rival.v+=accel;
-        next=rival.s+(rival.v*2+13)/27;
+        next=rival.s+((rival.v+hillDrift1())*2+13)/27;
     }else{
         // OriginalDrivingSession::reset publishes profile 26's alternate
         // path to both vehicles. The player's nearest point precedes integration.
@@ -109,7 +120,7 @@ static __attribute__((noinline)) int rivalTick(int playerOld){
         rival.v=(v+128)>>8;
         rival.speedRemainder=v-rival.v*256;
         // Advance 1/60 s. Keep the fraction in units of 1/(128*27) metre-Q12.
-        int amount=v+rival.stationRemainder;
+        int amount=v+hillDrift1()*256+rival.stationRemainder; // v is Q16 here
         int step=(amount+1728)/3456;
         rival.stationRemainder=amount-step*3456;
         next=rival.s+step;

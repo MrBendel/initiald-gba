@@ -1,4 +1,4 @@
-# Building Initial D GBA Tour
+# Building Initial D GBA
 
 [Project overview](README.md) · [한국어 빌드 가이드](BUILDING.ko.md) · [Release notes](RELEASES.md)
 
@@ -8,7 +8,7 @@ This source release contains no game assets or playable ROM. Keep the source gam
 
 ## Current build
 
-The commands below build `v 0.8.1`. The ARM link stage updates the road, mountain background and version label on a copy of verified conversion outputs. This version was tested with a pre-existing conversion cache. The [original build guide](https://github.com/bangooh/initiald-gba/blob/7776b083b01032a64786aaf07581e01f1588559f/README.md) and [release checksum](RELEASES.md#local-build-output) refer to the earlier release.
+The commands below build `v 0.8.2`. The ARM link stage updates the road, mountain background, roadside vegetation, projection tables and version label on a copy of verified conversion outputs. This version was tested with a pre-existing conversion cache. The [original build guide](https://github.com/bangooh/initiald-gba/blob/7776b083b01032a64786aaf07581e01f1588559f/README.md) and [release checksum](RELEASES.md#local-build-output) refer to the earlier release.
 
 ### 1. Prepare the toolchain
 
@@ -76,7 +76,7 @@ Your ROM is **`../tour-r75/release/TR75RED6.gba`**. From the `initiald-gba` dire
 The 32 MiB ROM built from `main` has the following SHA-256 digest.
 
 ```text
-6c4ffff4389235f642503decfe071fe5282f52ab7cc302542652cbca62c8493f
+00a2436b5bc1c92d5198d5607ff47d531d2b0a7d6e43f515174f4dcd3cfdcb9b
 ```
 
 To check the driver plate in game, enter a driver name and start a race in chase view. The first three characters should appear on the rear plate.
@@ -98,6 +98,10 @@ To check the driver plate in game, enter a driver name and start a race in chase
 3. The builder compares [268 ROM sections](r75.csv) and [72 additional inputs](inputs.csv) against their expected hashes. Three sections share a single file, so the build uses 338 distinct files.
 4. [plates.py](plates.py) locates the rear plate in each of the 1,855 car poses before compilation. It checks that the plate fits within the sprite strips.
 5. [rom.py](rom.py) links the ARM code, verifies the embedded sections, checks memory limits and the save type, and compares the complete ROM with the expected SHA-256. The `release/` directory appears only after all checks pass.
+
+## Verification for v0.8.2
+
+An independent ARM rebuild from verified conversion files matched the full ROM tested in mGBA. All 268 linked sections passed verification. We did not rerun the full PC conversion. See the [release notes](RELEASES.md) for test coverage.
 
 ## Verification for v0.8.1
 

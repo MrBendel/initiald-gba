@@ -88,7 +88,12 @@ static void taPresent(const void *src,int id){
 #endif
     blank();
     if(id==190||id==192){REG(0x50)=0;REG(0x54)=0;}
-    dma(src,VR(0),sizeof(screen));DISPLAY=0x0403;
+    // A direct continuation can arrive here with all layers off. The
+    // full-screen DMA finishes during visible lines. Enable BG2 in VBlank
+    // before the top-to-bottom copy so the first scanlines are not lost.
+    if(id==190)DISPLAY=0x0403;
+    dma(src,VR(0),sizeof(screen));
+    if(id!=190)DISPLAY=0x0403;
     report[1]=state;report[2]=id;
 }
 static void taHeader(const char *title,const char *side,int gold){

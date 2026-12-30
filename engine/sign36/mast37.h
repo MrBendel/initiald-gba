@@ -24,7 +24,7 @@ static __attribute__((noinline)) void mast37(int type,int meter,int side,int r){
     int x=(centre+((pos*sx)>>12)+128)>>8;
     int sy=frontView?sx:(sx*228+128)>>8;
     if(sy<256)return;
-    int base=horizon+1+((r+128)>>8);
+    int base=horizon+1+((r+128)>>8)-hillShift(r);
     int arm=base-((sy*1907+32768)>>16);  // 7.45 m
     int lower=base-((sy*1421+32768)>>16); // 5.55 m
     int post=x+(side<0?-1:1)*((sx+64)>>7); // 2 m from the assembly centre

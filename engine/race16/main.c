@@ -28,6 +28,11 @@ static int drivingModel20;
 #define VR(n) ((volatile void*)(0x06000000+(n)))
 #define report ((volatile u32*)0x02000000)
 #define FAST __attribute__((section(".iwram"),noinline))
+#if defined(__arm__) && !defined(__thumb__)
+#define HILL_ROM __attribute__((noinline,target("thumb"))) // 16-bit ROM bus
+#else
+#define HILL_ROM __attribute__((noinline))
+#endif
 #define A 1
 #define B 2
 #define SELECT 4
@@ -403,18 +408,34 @@ static int frontView,shake,invSky,mapCam,mapLateral;
 static inline int skyBase(void){ return frontView?84:80; }
 // Keep the angular panorama fixed. Spread the final texels over the
 // low shoulder instead of extending its last row as vertical stripes.
-static u8 skyRows[160],skyLines33[2];
+#include "optics.h"
+static u8 skyLines33[2],hillBankDrop[2];
+static const u8 *hillSkyRows;
+static int hillDrop;
 static void prepareLamp27(void);
 static void skyPrepare(void){
     skyLines33[0]=skyLines33[1]=0;
     prepareLamp27();
-    int step=65536/skyBase();
-    for(int y=0;y<160;y++){
-        int sy=clamp((y*step)>>10,0,clamp(21+(y>>1),0,63));
-        skyRows[y]=(u8)(sy-y);
-    }
+    hillSkyRows=skyLookup[frontView][0];
+}
+static void switchLensT2(void){
+    frontView^=1;
+    // Leave the visible angular ring intact until its replacement is complete.
+    pending=0;
+    freshLensT2=1;
+    skyPrepare();
 }
 static inline int mix(int a,int b){(void)b;return a;}
+#ifndef HILL_RIVAL
+#define HILL_RIVAL 72
+#endif
+#ifndef HILL_LATE
+#define HILL_LATE (courseId>=16?65:80) // scanline after which the panorama waits one frame
+#endif
+enum { HILL_UP=20, HILL_ROWS=96, HILL_NEAR=48, HILL_STEPS=24, HILL_DROP=18 };
+static i16 hillRow[HILL_UP+HILL_ROWS+8]; // Q8 flat row, by display line+HILL_UP
+static int hillTop,hillSink;
+static int hillPitch1(void);
 #include "lamps.h"
 #if defined(DUSK_LAYOUT) && !defined(DUSK_CROWN)
 static int layoutAim;
@@ -726,6 +747,8 @@ static FAST __attribute__((naked)) unsigned raster27(const Raster27 *state,const
     );
 }
 #endif
+static int held46;
+#include "../hill1/hill.h"
 static FAST void project(void){
     int m=car.s>>12,f=car.s&4095;
     const Route *here=route+m;
@@ -738,7 +761,7 @@ static FAST void project(void){
         else{
 
             int dive=(key&B)?-2:(car.wall?-1:0);
-            shake=follow(shake,dive*64,19);
+            shake=follow(shake,dive*64+hillNod1,19);
         }
     }
     // Integrate camera heading in world coordinates before converting to
@@ -769,7 +792,7 @@ static FAST void project(void){
     }
     station43=car.s;
     int row43a=clamp((slope43+2048)>>12,50,59);
-    horizon=frontView?clamp(81+(near43-51)/3+shake/64,75,86):clamp(row43a+23+shake/64,64,82);
+    horizon=frontView?clamp(81+(near43-51)/3+shake/64,75,86):clamp(row43a+23+shake/64-hillPitch1(),64,82);
 #ifdef DUSK_WORLD
     pan=akinaSkyCamera(m,f,cam,frontView);
 #else
@@ -947,19 +970,22 @@ static FAST void project(void){
         row[y].y=t<<8;
     }
 #endif
+    hillApply(row+h);
     mapCam=cam;mapLateral=lateral;
     invSky=frontView?65536/84:65536/80;
 }
 #include "bank.h"
 #include "../wall62/draw.h"
-static FAST void finishMap(int link){
+// About 120 cycles of its own per frame, so it does not need IWRAM.
+static __attribute__((noinline)) void finishMap(int link){
     int cam=mapCam,lateral=mapLateral;
-    // The normal path computes a panorama over two frames.
-    // With both cars turning at once, a missed VBlank also misses the
-    // link slot. Postpone this slice of the distant panorama instead.
-    // Preserve both the pending half and its sampling angle. Never present
-    // unfinished tiles or postpone the initial image or a camera reset.
-    if(link && pending==0 && LINE>=(link==3?72:link==2?91:courseId>=16?89:84) && LINE<160){
+    // The time left to finish a panorama depends on the outgoing frame's
+    // upload, the audio queue, both body decoders and this frame's weather.
+    // During a burst of work keep the last complete image. Never discard
+    // partially rendered columns or change the angle sampled by that job.
+    int line=LINE;
+    int limit=link==3 ? 79 : link==2 ? 91 : link ? 84 : (timedMode==2 && courseId<16 ? 89 : courseId>=16 ? 69 : night ? 70 : 76);
+    if(pending==0 && line>=limit && line<160){
         ready=0;
         pan=activePan;
     }else{
@@ -1147,6 +1173,7 @@ static FAST void shape(int type,int x,int y,int target,int flip){
 #include "../qa70/scale.h"
 #include "../qa71/park.h"
 #include "../qa68/canopy.h"
+#include "shoulder_t1.h"
 // Each sprite is anchored at its own distance along the control line.
 #if defined(SIGN36_BAKED) && defined(__clang__) && defined(__arm__)
 __attribute__((minsize))
@@ -1269,7 +1296,7 @@ static FAST void place(int type,int meter,int side,int tall,int flip,int rise,in
 #else
     if(x<-36 || x>275)return;
     int scale=(pixels*(frontView?256:228)+128)>>8;
-    int foot=horizon+1+((r+128-((rise*scale)>>6))>>8);
+    int foot=horizon+1+((r+128-(rise==VERGE_RISE_T1?0:((rise*scale)>>6)))>>8);
     int height=(tall*scale*205+262144)>>19;
     if(foot<=0 || foot>=160+32 || height<4)return;
     // BG2 occludes the portion below the visible shoulder. Do not
@@ -1280,6 +1307,7 @@ static FAST void place(int type,int meter,int side,int tall,int flip,int rise,in
         int dist=67*4096-gap;
         int grow=dist>>(frontView?9:8);
         if(grow<256)height=4+(((height-4)*grow+128)>>8);
+        if(rise==VERGE_RISE_T1){shoulderT1(type,x,r,height,flip,record,side>0);return;}
         if(foot-(height<112?height:112)>=horizon+4)return;
 #if defined(SUMMIT_TILES) && defined(SIGN36_BAKED)
         // Densest scanlines need the regular 8/16/32/64 mip whenever
@@ -1287,11 +1315,11 @@ static FAST void place(int type,int meter,int side,int tall,int flip,int rise,in
         // per input step. Never switch mip based on instantaneous load.
         if((unsigned)height<=64)height=treeMip68[height];
 #endif
-        foot=treeFoot58(type,flip,x,foot,height,record);
-        if(height>32 && signShapes[type][0].h==32){tall70(type,x,foot,height,flip);return;}
-        if(height>64){closeTree68(type,x,foot,height,flip,record);return;}
+        foot=treeFoot58(type,flip,x,foot,height,record)-hillShift(r);
+        if(height>32){tallSceneT1(type,x,foot,height,flip,record);return;}
         seed=0;
     }
+    else foot-=hillShift(r);
     // OBJ palette 14 is reserved for R70 parked vehicle cards.
     if(!seed && !tree && mag(x-120)>48 && height>8){
         const Shape *s=signShapes[type];
@@ -1316,6 +1344,8 @@ static FAST void place(int type,int meter,int side,int tall,int flip,int rise,in
 #include "snow.h"
 #include "rain.h"
 #include "../wall60/draw.h"
+#include "../hill1/feel.h"
+#include "../hill1/steep.h"
 static FAST void scenery(void){
 #ifdef DUSK_PASS
 #ifdef DUSK_SIGN
@@ -1420,6 +1450,7 @@ static FAST void scenery(void){
 #endif
 #else
     int m=car.s>>12;
+    steepDraw1();
 
     const World *scene=worlds+courseId;
     int start=m<4?0:(m-4)>>3;
@@ -1509,6 +1540,17 @@ static void render(void){
         project();
         angle=166+playerPose51(swing);
         wheel=car.lock;
+        // Let a queued nearby rival pose catch up before another player
+        // decode. A single refresh at most, with live wheels and lights.
+
+        int lightT2=2*night+(state==RUN && (autoBrake || (key&B)));
+        int lockT2=wheel+32*lightT2;
+        int offsetT2=(signed char)(oldLock-lockT2);
+        if(BATTLE && !frontView && !vs29.active && state==RUN && held46>=2 &&
+           !yieldedT2 && oldAngle>=166 && oldAngle<=218 && mag(angle-oldAngle)<=2 &&
+           mag(offsetT2)<=2 && shown==oldAngle*32+wheel+offsetT2+16384){
+            angle=oldAngle;wheel+=offsetT2;yieldedT2=1;
+        }else yieldedT2=0;
     }
 #ifdef ORIGINAL_CAMERA39
     follow42(frontView);
@@ -1542,6 +1584,8 @@ static void render(void){
 #endif
         scenery();
         if(ghost31Available())drawGhost31();
+        if(sparkTicks1 || car.wall || (night && (key&B)) || autoBrake)feelDraw1();
+        if(!ROAD_WET && !BATTLE && !vs29.active)leafDraw1();
         if(rainMode)rainDraw();
         else if(courseId<2 && !night)flockDraw();
         if(courseId>=16)snowDraw();
@@ -1591,6 +1635,7 @@ static void loadArt(int menu){
             else dma(flockTiles,VR(0x12800),180*32);
         }
         if(ghost31Available())ghostUpload31();
+        steepLoad1();feelUpload1();
         shownBeam=-1;
         REG(22)=0;
         landscape(-1);navId=-1;
@@ -1636,7 +1681,7 @@ static __attribute__((noinline)) void uploadPlayer46(void){
 // Move the short register/DMA setup out of IWRAM to fit the wall sampler.
 static __attribute__((noinline)) void upload(void){
 #else
-static FAST void upload(void){
+static __attribute__((noinline)) void upload(void){
 #endif
     REG(0x50)=0;
 #ifdef DUSK_TA
@@ -1767,6 +1812,12 @@ void game(void){
     REG(0x208)=0;REG(0x10a)=0x81;REG(0x204)=0x4317;
 #ifdef TOUR_RED72
     sync72(1);
+    // A new card first gets the default in RAM. Persist it with the first
+    // actual save. Never overwrite a mounted or unrecognized card.
+    if(!offline72 && bank72==-1 && status72==1 && !dirty72){
+        putPref34(GLOBAL_HILLS34,HILLS_SPEED1);
+        dirty72=0;
+    }
 #endif
 #ifndef DUSK_PROFILES
     load();

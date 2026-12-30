@@ -1,4 +1,4 @@
-# Initial D GBA Tour
+# Initial D GBA
 
 An unofficial fan port of *Initial D Arcade Stage Ver. 3* for the Game Boy Advance, built by **Bangoo**.
 
@@ -10,7 +10,7 @@ Take the AE86 down Akina at night. Try putting an inside wheel in the gutter thr
 
 The game runs natively on the GBA. Pick one of 35 cars from seven makes, choose a paint color and transmission, and follow a tuning course. Your driver card keeps your upgrades, race results and course records.
 
-**[v0.8.1](RELEASES.md)** · Choose your car and game mode without a countdown. This update improves rival proportions and cornering, adds driver names to rear plates, and refreshes mountain scenery and road surfaces. It also fixes a black road in Bunta battles and saves music choices on confirmation. [Build instructions](BUILDING.md)
+**[v0.8.2](RELEASES.md)** · The road rises and falls with each course. The chase camera looks farther down the slope. Adjust **HILLS** and **HILL SPEED** in Card Options. This update also fixes roadside tree placement and the loading screen between battles. [Build instructions](BUILDING.md)
 
 Night races use a 54° headlight beam in both views. Roadside trees no longer leave dark patches on the lit pavement. In chase view, your rear plate shows the first three characters of your driver name. Enter `BANGO` and you'll see `BAN` on the car.
 
